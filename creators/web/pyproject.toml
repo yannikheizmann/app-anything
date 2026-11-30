@@ -1,0 +1,20 @@
+[project]
+name = "app-anything-create-web"
+version = "0.1.0"
+description = "Web/PWA app creator for app-anything."
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = ["app-anything", "pillow>=10"]
+
+[project.entry-points."app_anything.creators"]
+web = "app_anything_create_web.builtin"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/app_anything_create_web"]
+
+[tool.uv.sources]
+app-anything = { workspace = true }

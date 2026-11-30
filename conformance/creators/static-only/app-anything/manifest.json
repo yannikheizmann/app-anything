@@ -1,0 +1,13 @@
+{
+  "format": "0.1",
+  "capabilities_version": 1,
+  "id": "acme.conformance.static",
+  "name": "static-only",
+  "version": "1.0.0",
+  "requires": [
+    "ui.static"
+  ],
+  "frontend": {
+    "dist": "static"
+  }
+}

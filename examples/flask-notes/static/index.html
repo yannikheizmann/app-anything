@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Notes</title>
+</head>
+<body>
+  <main>
+    <h1>Notes</h1>
+    <ul id="notes"></ul>
+  </main>
+  <script>
+    fetch("api/notes")
+      .then((response) => response.json())
+      .then((notes) => {
+        document.getElementById("notes").innerHTML = notes
+          .map((note) => `<li>${note.text}</li>`)
+          .join("");
+      });
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+FORMAT_DIR = "app-anything"
+MANIFEST_NAME = "manifest.json"
+ICON_NAME = "icon.png"
+PACKAGE_MANIFEST_NAME = "aapkg.json"
+PACKAGE_EXT = ".aapkg"
+FORMAT_VERSION = "0.1"
+CAPABILITIES_VERSION = 1
+
+__all__ = [
+    "CAPABILITIES_VERSION",
+    "FORMAT_DIR",
+    "FORMAT_VERSION",
+    "ICON_NAME",
+    "MANIFEST_NAME",
+    "PACKAGE_EXT",
+    "PACKAGE_MANIFEST_NAME",
+]

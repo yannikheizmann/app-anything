@@ -1,0 +1,28 @@
+{
+  "schema": "app-anything/conformance-case@1",
+  "title": "A conformant backend becomes ready and stops cleanly",
+  "manifest": {
+    "runtime": "python>=3.11",
+    "entry": "python well_behaved.py",
+    "sources": [
+      "well_behaved.py"
+    ],
+    "lock": "requirements.txt",
+    "health": "/healthz",
+    "start_timeout": 2.0,
+    "stop_timeout": 3.0
+  },
+  "expect": {
+    "started": true,
+    "ready": true,
+    "health_status": 200,
+    "token_status": "handshake",
+    "stop_kind": "clean",
+    "survivors": 0,
+    "stdout_lines_max": 0,
+    "browser_opened": false,
+    "wildcard_cors": false,
+    "project_writes_max": 0,
+    "home_writes_max": 0
+  }
+}

@@ -1,0 +1,11 @@
+body {
+  font-family: system-ui, sans-serif;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+#notes li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #ddd;
+}

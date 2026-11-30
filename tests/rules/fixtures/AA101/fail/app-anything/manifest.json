@@ -1,0 +1,10 @@
+{
+  "capabilities_version": 1,
+  "format": "0.1",
+  "frontend": {
+    "dist": "missing-dist"
+  },
+  "id": "com.acme.app",
+  "name": "App",
+  "version": "1.0.0"
+}

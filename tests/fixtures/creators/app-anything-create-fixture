@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# A minimal external creator used as a conformance fixture: proves the protocol
+# works from a language the core never imports.
+set -euo pipefail
+
+command="${1:-}"
+
+json_escape() {
+    printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
+}
+
+case "$command" in
+    describe)
+        cat <<'JSON'
+{
+    "protocol": 1,
+    "id": "fixture",
+    "version": "1.0.0",
+    "targets": ["web"],
+    "capability_set": 1,
+    "offers": {
+        "ui.static": {"level": "full", "note": "copies the frontend verbatim"}
+    }
+}
+JSON
+        ;;
+    requirements)
+        echo "[]"
+        ;;
+    create)
+        payload="$(cat)"
+        package="$(printf '%s' "$payload" | sed -n 's/.*"package": *"\([^"]*\)".*/\1/p')"
+        out_dir="$(printf '%s' "$payload" | sed -n 's/.*"out_dir": *"\([^"]*\)".*/\1/p')"
+        site="$out_dir/site"
+        mkdir -p "$site"
+        cp -R "$package/frontend/." "$site/"
+        escaped="$(json_escape "$site")"
+        printf '{"type": "event", "event": "copied the frontend to %s"}\n' "$escaped"
+        printf '{"type": "result", "artifacts": [{"path": "%s", "kind": "site", "target": "web"}], "notes": []}\n' "$escaped"
+        ;;
+    *)
+        echo "unknown command: $command" >&2
+        exit 2
+        ;;
+esac

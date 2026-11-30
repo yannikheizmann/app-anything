@@ -1,0 +1,25 @@
+{
+  "backend": {
+    "entry": "python server.py",
+    "health": "/healthz",
+    "lock": "requirements.txt",
+    "runtime": "python>=3.11",
+    "sources": [
+      "server.py"
+    ],
+    "start_timeout": 2.0,
+    "stop_timeout": 3.0
+  },
+  "capabilities_version": 1,
+  "format": "0.1",
+  "frontend": {
+    "dist": ".",
+    "served_by": "backend"
+  },
+  "id": "com.acme.app",
+  "name": "App",
+  "requires": [
+    "backend.process"
+  ],
+  "version": "1.0.0"
+}

@@ -1,0 +1,33 @@
+{
+  "format": "0.1",
+  "capabilities_version": 1,
+  "id": "acme.conformance.folder",
+  "name": "process-user-folder",
+  "version": "1.0.0",
+  "requires": [
+    "ui.static",
+    "backend.process",
+    "fs.app-data",
+    "fs.user-folder"
+  ],
+  "frontend": {
+    "dist": "static",
+    "served_by": "backend"
+  },
+  "backend": {
+    "runtime": "python>=3.11",
+    "entry": "python server.py",
+    "sources": [
+      "server.py"
+    ],
+    "lock": "requirements.txt",
+    "health": "/healthz"
+  },
+  "config": {
+    "notes-folder": {
+      "type": "directory",
+      "title": "Where should the app store notes?",
+      "access": "read-write"
+    }
+  }
+}

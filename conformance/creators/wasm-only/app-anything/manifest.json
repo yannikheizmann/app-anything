@@ -1,0 +1,14 @@
+{
+  "format": "0.1",
+  "capabilities_version": 1,
+  "id": "acme.conformance.wasm",
+  "name": "wasm-only",
+  "version": "1.0.0",
+  "requires": [
+    "ui.static",
+    "backend.wasm"
+  ],
+  "frontend": {
+    "dist": "static"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "format": "0.1",
+  "capabilities_version": 1,
+  "id": "acme.conformance.fileassoc",
+  "name": "file-associations",
+  "version": "1.0.0",
+  "requires": [
+    "ui.static",
+    "os.file-associations"
+  ],
+  "frontend": {
+    "dist": "static"
+  },
+  "integration": {
+    "file_types": [
+      {
+        "extensions": [
+          ".md"
+        ],
+        "description": "Markdown notes"
+      }
+    ]
+  }
+}

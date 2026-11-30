@@ -1,0 +1,27 @@
+{
+  "schema": "app-anything/conformance-case@1",
+  "title": "A backend that ignores PORT never becomes ready",
+  "manifest": {
+    "runtime": "python>=3.11",
+    "entry": "python ignores_port.py",
+    "sources": [
+      "ignores_port.py"
+    ],
+    "lock": "requirements.txt",
+    "health": "/healthz",
+    "start_timeout": 2.0,
+    "stop_timeout": 3.0
+  },
+  "expect": {
+    "started": false,
+    "ready": false,
+    "health_status": null,
+    "token_status": "absent",
+    "stop_kind": "clean",
+    "survivors": 0,
+    "stdout_lines_max": 0,
+    "browser_opened": false,
+    "project_writes_max": 0,
+    "home_writes_max": 0
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schema": "app-anything/conformance-case@1",
+  "title": "A backend that leaves a grandchild behind is reported with survivors",
+  "manifest": {
+    "runtime": "python>=3.11",
+    "entry": "python spawns_grandchild.py",
+    "sources": [
+      "spawns_grandchild.py"
+    ],
+    "lock": "requirements.txt",
+    "health": "/healthz",
+    "start_timeout": 2.0,
+    "stop_timeout": 3.0
+  },
+  "expect": {
+    "started": true,
+    "ready": true,
+    "health_status": 200,
+    "token_status": "handshake",
+    "stop_kind": "clean",
+    "survivors_min": 1
+  }
+}

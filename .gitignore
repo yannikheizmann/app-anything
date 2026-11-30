@@ -1,0 +1,25 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+coverage/
+
+# Test scratch
+tests/contract/_work/
+
+# Node / Rust build output
+node_modules/
+target/
+
+# app-anything build output
+dist/artifacts/
+*.aapkg

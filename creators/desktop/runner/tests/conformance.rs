@@ -1,0 +1,126 @@
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+const CASES_DIR: &str = "../../conformance/host/cases";
+const BACKENDS_DIR: &str = "../../conformance/host/backends";
+
+struct Case {
+    name: String,
+    backend_script: String,
+    manifest: serde_json::Value,
+    expect: serde_json::Value,
+}
+
+fn load_cases() -> Vec<Case> {
+    let mut cases = Vec::new();
+    let entries = fs::read_dir(CASES_DIR).expect("conformance/host/cases must exist next to the repo");
+    let mut paths: Vec<PathBuf> = entries.flatten().map(|entry| entry.path()).collect();
+    paths.sort();
+    for path in paths {
+        let raw = fs::read_to_string(&path).expect("read case");
+        let document: serde_json::Value = serde_json::from_str(&raw).expect("parse case");
+        let name = path.file_stem().unwrap().to_string_lossy().to_string();
+        let manifest = document["manifest"].clone();
+        let backend_script = manifest["sources"][0]
+            .as_str()
+            .expect("case manifest lists its source")
+            .to_string();
+        cases.push(Case {
+            name,
+            backend_script,
+            manifest,
+            expect: document["expect"].clone(),
+        });
+    }
+    assert!(!cases.is_empty(), "no conformance cases found");
+    cases
+}
+
+fn build_project(case: &Case) -> PathBuf {
+    let root = std::env::temp_dir().join(format!("aa-runner-conformance-{}-{}", case.name, std::process::id()));
+    let _ = fs::remove_dir_all(&root);
+    fs::create_dir_all(&root).expect("create project dir");
+    fs::copy(
+        Path::new(BACKENDS_DIR).join(&case.backend_script),
+        root.join(&case.backend_script),
+    )
+    .expect("copy backend script");
+    fs::write(root.join("requirements.txt"), "").expect("write lock file");
+    root
+}
+
+fn run_case(case: &Case) -> serde_json::Value {
+    let project = build_project(case);
+    let case_path = Path::new(CASES_DIR).join(format!("{}.json", case.name));
+    let output = Command::new(env!("CARGO_BIN_EXE_aa-runner"))
+        .arg("--aa-probe-case")
+        .arg(&case_path)
+        .arg("--project")
+        .arg(&project)
+        .output()
+        .expect("run aa-runner probe");
+    assert!(
+        output.status.success(),
+        "probe failed for {}: {}",
+        case.name,
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let line = stdout.lines().last().unwrap_or_default();
+    serde_json::from_str(line).unwrap_or_else(|error| panic!("invalid probe report for {}: {error}\n{stdout}", case.name))
+}
+
+fn assert_expectation(case: &Case, result: &serde_json::Value) {
+    for (key, expected) in case.expect.as_object().expect("case expectations") {
+        if let Some(name) = key.strip_suffix("_min") {
+            let actual = result[name].as_u64().unwrap_or(0);
+            assert!(
+                actual >= expected.as_u64().unwrap_or(0),
+                "{}: {} = {actual}, expected at least {}",
+                case.name,
+                name,
+                expected
+            );
+        } else if let Some(name) = key.strip_suffix("_max") {
+            let actual = result[name].as_u64().unwrap_or(0);
+            assert!(
+                actual <= expected.as_u64().unwrap_or(0),
+                "{}: {} = {actual}, expected at most {}",
+                case.name,
+                name,
+                expected
+            );
+        } else if expected.is_null() {
+            assert!(result[key].is_null(), "{}: {key} should be null, got {}", case.name, result[key]);
+        } else {
+            assert_eq!(
+                &result[key], expected,
+                "{}: {key} = {}, expected {expected}",
+                case.name, result[key]
+            );
+        }
+    }
+}
+
+#[test]
+fn runner_passes_every_conformance_case() {
+    for case in load_cases() {
+        let result = run_case(&case);
+        assert_expectation(&case, &result);
+        let _ = fs::remove_dir_all(std::env::temp_dir().join(format!(
+            "aa-runner-conformance-{}-{}",
+            case.name,
+            std::process::id()
+        )));
+    }
+}
+
+#[test]
+fn every_case_names_an_existing_backend() {
+    for case in load_cases() {
+        let path = Path::new(BACKENDS_DIR).join(&case.backend_script);
+        assert!(path.is_file(), "{}: missing backend {}", case.name, path.display());
+        assert!(case.expect.as_object().is_some(), "{}: expectations must be an object", case.name);
+    }
+}

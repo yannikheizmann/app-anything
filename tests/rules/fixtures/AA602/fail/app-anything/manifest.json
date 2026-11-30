@@ -1,0 +1,13 @@
+{
+  "capabilities_version": 1,
+  "format": "0.1",
+  "frontend": {
+    "dist": "."
+  },
+  "id": "com.acme.app",
+  "name": "App",
+  "requires": [
+    "fs.user-folder"
+  ],
+  "version": "1.0.0"
+}

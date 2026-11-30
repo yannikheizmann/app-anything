@@ -1,0 +1,23 @@
+{
+  "schema": "app-anything/conformance-case@1",
+  "title": "A backend that exits immediately was never started",
+  "manifest": {
+    "runtime": "python>=3.11",
+    "entry": "python exits_early.py",
+    "sources": [
+      "exits_early.py"
+    ],
+    "lock": "requirements.txt",
+    "health": "/healthz",
+    "start_timeout": 2.0,
+    "stop_timeout": 3.0
+  },
+  "expect": {
+    "started": false,
+    "ready": false,
+    "health_status": null,
+    "token_status": "absent",
+    "stop_kind": "clean",
+    "survivors": 0
+  }
+}

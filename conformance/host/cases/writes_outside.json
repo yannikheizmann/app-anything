@@ -1,0 +1,25 @@
+{
+  "schema": "app-anything/conformance-case@1",
+  "title": "A backend that writes outside its sandbox is reported",
+  "manifest": {
+    "runtime": "python>=3.11",
+    "entry": "python writes_outside.py",
+    "sources": [
+      "writes_outside.py"
+    ],
+    "lock": "requirements.txt",
+    "health": "/healthz",
+    "start_timeout": 2.0,
+    "stop_timeout": 3.0
+  },
+  "expect": {
+    "started": true,
+    "ready": true,
+    "health_status": 200,
+    "token_status": "handshake",
+    "stop_kind": "clean",
+    "survivors": 0,
+    "project_writes_min": 1,
+    "home_writes_min": 1
+  }
+}
