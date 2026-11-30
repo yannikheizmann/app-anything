@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>app-anything — any web app, a real app</title>
+  <meta name="description" content="One versioned app format, many creators. app-anything checks a web project against a conformance rule catalogue, packs it, and builds installable desktop, web and mobile apps from the same package.">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta property="og:title" content="app-anything — any web app, a real app">
+  <meta property="og:description" content="Five self-hosted web apps, pinned to exact upstream releases, shipped as real macOS .app bundles from one app format.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="mark" viewBox="0 0 32 32"><rect x="2" y="2" width="12.5" height="12.5" rx="3.6"/><rect class="mark__lit" x="17.5" y="2" width="12.5" height="12.5" rx="3.6"/><rect x="2" y="17.5" width="12.5" height="12.5" rx="3.6"/><rect x="17.5" y="17.5" width="12.5" height="12.5" rx="3.6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3.5v9l7.5-4.5z" fill="currentColor"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="app-anything, home">
+    <svg class="mark" aria-hidden="true"><use href="#mark"/></svg>
+    <span class="wordmark">app-anything</span>
+  </a>
+  <nav class="nav__links" aria-label="Sections">
+    <a href="#idea">The idea</a>
+    <a href="#apps">Five apps</a>
+    <a href="#maya">Maya's Monday</a>
+    <a href="#docs">Docs</a>
+  </nav>
+  <div class="nav__actions">
+    <a class="btn btn--sm" href="https://github.com/yannikheizmann/app-anything">GitHub</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="hero__card">
+      <p class="hero__meta"><span><i class="live"></i>Open source · Apache-2.0</span><span class="oval">v0.1.0</span></p>
+
+      <div class="hero__content">
+        <h1 class="hero__title">
+          <span class="line"><span>Any web app.</span></span>
+          <span class="line"><span>A <em>real</em> app.</span></span>
+        </h1>
+        <div class="hero__lede">
+          <p>app-anything puts one versioned app format between web projects and platforms. Describe a project once, check it against a conformance rule catalogue, pack it, and let a creator build the installable app.</p>
+          <p>Five of GitHub's most-starred self-hosted web apps already made the trip: pinned releases, real macOS <code>.app</code> bundles, launched from the dock.</p>
+        </div>
+        <div class="hero__cta">
+          <a class="btn btn--dark" href="https://github.com/yannikheizmann/app-anything">View on GitHub<svg class="icon"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn--light" href="trailer.html"><svg class="icon"><use href="#i-play"/></svg>Watch the trailer</a>
+        </div>
+      </div>
+
+      <div class="hero__stage" aria-hidden="true">
+        <div class="term term--chaos">
+          <div class="term__bar"><i></i><i></i><i></i><span>before</span></div>
+          <p><b>$</b> docker compose up -d</p>
+          <p><b>$</b> npm run dev</p>
+          <p><b>$</b> npm run dev -- --port 3001</p>
+          <p class="err">Error: listen EADDRINUSE 127.0.0.1:3000</p>
+          <p><b>$</b> jupyter lab</p>
+          <p><b>$</b> ./server --port ???</p>
+          <p><b>$</b> docker compose -f other.yml up</p>
+        </div>
+        <div class="dock">
+          <span class="dock__app" style="--i:0"><img src="assets/icons/uptime-kuma.png" alt=""><em>Uptime Kuma</em></span>
+          <span class="dock__app" style="--i:1"><img src="assets/icons/excalidraw.png" alt=""><em>Excalidraw</em></span>
+          <span class="dock__app" style="--i:2"><img src="assets/icons/vikunja.png" alt=""><em>Vikunja</em></span>
+          <span class="dock__app" style="--i:3"><img src="assets/icons/jupyterlab.png" alt=""><em>JupyterLab</em></span>
+          <span class="dock__app" style="--i:4"><img src="assets/icons/memos.png" alt=""><em>Memos</em></span>
+        </div>
+        <p class="hero__after">after</p>
+      </div>
+
+      <p class="strip"><span>app-anything / 2026</span><span>Zero runtime dependencies · Python 3.11+</span><span>One format, many creators</span></p>
+    </div>
+  </section>
+
+  <section class="section" id="idea">
+    <header class="section__head" data-reveal>
+      <p class="eyebrow"><b>1</b>The idea</p>
+      <h2 class="title">One format in the middle. Creators all around it.</h2>
+      <p class="lede">ONNX solved "N training frameworks × M runtimes" with one format both sides agree on. app-anything does the same for apps: web projects are ported into the format once, and every creator reads the same package.</p>
+    </header>
+
+    <div class="flow" data-reveal aria-label="From web project to installable app">
+      <div class="flow__col">
+        <p class="label">Web projects</p>
+        <ul>
+          <li>Static React SPA</li>
+          <li>Node backend + Vue</li>
+          <li>Python backend</li>
+          <li>Go binary + React</li>
+        </ul>
+      </div>
+      <div class="flow__wire"><span>init · check</span></div>
+      <div class="flow__col flow__col--core">
+        <p class="label">The format</p>
+        <ul>
+          <li><code>manifest.json</code></li>
+          <li><code>icon.png</code>, 1024 px</li>
+          <li>capability set 1</li>
+          <li>runtime contract</li>
+        </ul>
+      </div>
+      <div class="flow__wire"><span>pack</span></div>
+      <div class="flow__col flow__col--pkg">
+        <p class="label">Package</p>
+        <p class="flow__pkg"><code>.aapkg</code></p>
+        <p class="flow__note">deterministic · backend as source plus lock</p>
+      </div>
+      <div class="flow__wire"><span>create</span></div>
+      <div class="flow__col">
+        <p class="label">Creators</p>
+        <ul>
+          <li><b>desktop</b> macOS · Windows · Linux</li>
+          <li><b>web</b></li>
+          <li><b>mobile</b> Android · iOS</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="bento bento--three">
+      <article class="card" data-reveal>
+        <span class="card__n">1</span>
+        <p class="card__text"><strong>A frozen, versioned contract.</strong> Apps declare the capabilities they require: <code>ui.static</code>, <code>backend.process</code>, <code>fs.app-data</code>, … Released capability sets never change; new capabilities go in the next set.</p>
+      </article>
+      <article class="card" data-reveal style="--d:1">
+        <span class="card__n">2</span>
+        <p class="card__text"><strong>Checked, not hoped.</strong> <code>check</code> runs 27 rules. The dynamic ones start your backend on a host-chosen port, poll its health path, perform the token handshake, close stdin and count survivors.</p>
+      </article>
+      <article class="card" data-reveal style="--d:2">
+        <span class="card__n">3</span>
+        <p class="card__text"><strong>Refusals before builds.</strong> A creator declares what it supports. If it cannot honour a required capability, the checker says so by rule ID, before any build work, instead of producing a broken app.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="loop">
+    <header class="section__head" data-reveal>
+      <p class="eyebrow"><b>2</b>The loop</p>
+      <h2 class="title">Init. Check. Probe. Pack. Create.</h2>
+      <p class="lede">The bundled Python example, ported from scratch. This is real output from the 0.1.0 command line.</p>
+    </header>
+
+    <div class="shell" data-reveal id="shell">
+      <div class="term__bar"><i></i><i></i><i></i><span>~/notes</span></div>
+      <div class="shell__body">
+        <p class="cmd" style="--i:0"><b>$</b> app-anything init --answer id=dev.maya.notes --answer name=Notes --answer version=0.1.0 .</p>
+        <p class="out" style="--i:1">wrote app-anything/manifest.json</p>
+        <p class="cmd" style="--i:2"><b>$</b> app-anything check .</p>
+        <p class="out ok" style="--i:3">25 passed, 0 failed, 2 skipped, 0 internal</p>
+        <p class="cmd" style="--i:4"><b>$</b> app-anything probe .</p>
+        <p class="out" style="--i:5">started: True ready: True stop: clean <span class="ok">survivors: 0</span></p>
+        <p class="out" style="--i:6">health: 200 external: False token: handshake browser: False wildcard-cors: False</p>
+        <p class="out" style="--i:7">writes: project=0 home=0 stdout-lines=0</p>
+        <p class="cmd" style="--i:8"><b>$</b> app-anything check --target web .</p>
+        <p class="out bad" style="--i:9">FAIL  AA601 A creator can build the requested target with every required capability</p>
+        <p class="out" style="--i:10">        -: web cannot build web: missing backend.process</p>
+        <p class="cmd" style="--i:11"><b>$</b> app-anything pack .</p>
+        <p class="out" style="--i:12">packed dist/dev.maya.notes-0.1.0.aapkg</p>
+        <p class="cmd" style="--i:13"><b>$</b> app-anything create dist/dev.maya.notes-0.1.0.aapkg desktop macos<i class="caret"></i></p>
+      </div>
+    </div>
+    <p class="caption" data-reveal>Paths shortened. The last step needs a Rust toolchain and the Tauri CLI; <code>app-anything doctor</code> reports what is missing.</p>
+  </section>
+
+  <section class="section" id="apps">
+    <header class="section__head" data-reveal>
+      <p class="eyebrow"><b>3</b>The proof</p>
+      <h2 class="title">Five apps. Shipped, installed, real.</h2>
+      <p class="lede">Each recipe is pinned to an exact upstream release and was run end to end on a real Mac: <code>prepare.sh</code> → <code>check</code> → <code>pack</code> → <code>create</code>. Every package was built by the desktop creator into a macOS <code>.app</code> bundle, smoke-tested, and installed to <code>~/Applications</code>.</p>
+    </header>
+
+    <div class="apps">
+      <article class="app-card" data-reveal style="--c:#5CDD8B">
+        <img src="assets/icons/uptime-kuma.png" alt="Uptime Kuma demo icon" width="72" height="72">
+        <h3>Uptime Kuma</h3>
+        <p class="app-card__v"><code>2.5.12</code> · MIT</p>
+        <p>Node backend + Vue</p>
+        <p class="app-card__caps">backend.process (node) · fs.app-data</p>
+      </article>
+      <article class="app-card" data-reveal style="--c:#6965DB;--d:1">
+        <img src="assets/icons/excalidraw.png" alt="Excalidraw demo icon" width="72" height="72">
+        <h3>Excalidraw</h3>
+        <p class="app-card__v"><code>v0.18.1</code> · MIT</p>
+        <p>Static React SPA</p>
+        <p class="app-card__caps">ui.static only</p>
+      </article>
+      <article class="app-card" data-reveal style="--c:#5AA9E6;--d:2">
+        <img src="assets/icons/vikunja.png" alt="Vikunja demo icon" width="72" height="72">
+        <h3>Vikunja</h3>
+        <p class="app-card__v"><code>v2.8.0</code> · AGPL-3.0</p>
+        <p>Go binary + Vue</p>
+        <p class="app-card__caps">backend.process (binary) · fs.app-data</p>
+      </article>
+      <article class="app-card" data-reveal style="--c:#F37729;--d:3">
+        <img src="assets/icons/jupyterlab.png" alt="JupyterLab demo icon" width="72" height="72">
+        <h3>JupyterLab</h3>
+        <p class="app-card__v"><code>4.6.6</code> · BSD-3-Clause</p>
+        <p>Python backend</p>
+        <p class="app-card__caps">backend.process (python) · fs.app-data</p>
+      </article>
+      <article class="app-card" data-reveal style="--c:#F0A55A;--d:4">
+        <img src="assets/icons/memos.png" alt="Memos demo icon" width="72" height="72">
+        <h3>Memos</h3>
+        <p class="app-card__v"><code>26.11.3</code> · MIT</p>
+        <p>Go binary + React</p>
+        <p class="app-card__caps">backend.process (binary) · fs.app-data</p>
+        <p class="app-card__proof"><svg class="icon"><use href="#i-check"/></svg>Launched end to end: <code>/healthz</code> answered inside the bundle; quit left zero processes behind.</p>
+      </article>
+    </div>
+
+    <div class="note" data-reveal>
+      <p><strong>Only our own files.</strong> Each recipe ships a manifest, a <code>NOTICE.md</code>, a small wrapper where needed, and an icon we generated ourselves. No upstream code, binaries or artwork is redistributed; <code>prepare.sh</code> fetches each project at its pinned release. The icons above are those generated badges, not the projects' logos.</p>
+      <a class="link" href="https://github.com/yannikheizmann/app-anything/tree/main/demos">Read the recipes and the licensing model<svg class="icon"><use href="#i-arrow"/></svg></a>
+    </div>
+  </section>
+
+  <section class="section section--cream" id="maya">
+    <header class="section__head" data-reveal>
+      <p class="eyebrow"><b>4</b>Maya's Monday</p>
+      <h2 class="title">Her tools behave like tools again.</h2>
+    </header>
+
+    <ol class="day">
+      <li data-reveal><time>9:00</time><img src="assets/icons/uptime-kuma.png" alt=""><p>She opens the <b>Uptime Kuma</b> app from her dock. Everything is green, no terminal involved.</p></li>
+      <li data-reveal><time>9:15</time><img src="assets/icons/excalidraw.png" alt=""><p>Standup. She sketches the new event pipeline in <b>Excalidraw</b>.</p></li>
+      <li data-reveal><time>11:00</time><img src="assets/icons/vikunja.png" alt=""><p>Sprint planning in <b>Vikunja</b>.</p></li>
+      <li data-reveal><time>14:00</time><img src="assets/icons/jupyterlab.png" alt=""><p>Churn analysis in <b>JupyterLab</b>, notebooks saved in a local folder.</p></li>
+      <li data-reveal><time>16:00</time><img src="assets/icons/memos.png" alt=""><p>A memo in <b>Memos</b> before the day wraps up.</p></li>
+    </ol>
+
+    <div class="contrast">
+      <article class="card" data-reveal>
+        <p class="label label--muted">Before</p>
+        <p class="card__text">Five IDE windows, four terminal tabs, two <code>docker compose</code> files, a page of <code>npm run dev</code> commands to type every morning.</p>
+      </article>
+      <article class="card card--after" data-reveal style="--d:1">
+        <p class="label">After</p>
+        <p class="card__text">Five icons in the dock. Zero ports to remember. They're just <em>apps</em>.</p>
+        <div class="mini-dock" aria-hidden="true">
+          <img src="assets/icons/uptime-kuma.png" alt=""><img src="assets/icons/excalidraw.png" alt=""><img src="assets/icons/vikunja.png" alt=""><img src="assets/icons/jupyterlab.png" alt=""><img src="assets/icons/memos.png" alt="">
+        </div>
+      </article>
+    </div>
+    <p class="center" data-reveal><a class="btn btn--dark" href="trailer.html"><svg class="icon"><use href="#i-play"/></svg>Watch Maya's Monday</a></p>
+  </section>
+
+  <section class="section" id="runner">
+    <header class="section__head" data-reveal>
+      <p class="eyebrow"><b>5</b>Inside the bundle</p>
+      <h2 class="title">A Rust runner keeps the backend honest.</h2>
+      <p class="lede">Desktop apps are Tauri bundles with a Rust runner that supervises the packaged backend. It implements the same runtime contract as the Python reference host, and both must pass the same conformance cases.</p>
+    </header>
+
+    <ol class="steps">
+      <li data-reveal><span>01</span><div><h3>Loopback only</h3><p>The runner picks the port and passes <code>PORT</code>, <code>HOST=127.0.0.1</code>, <code>APP_TOKEN</code> and <code>APP_DATA_DIR</code>.</p></div></li>
+      <li data-reveal><span>02</span><div><h3>Ready means healthy</h3><p>The window navigates to the app only once the backend answers its declared health path.</p></div></li>
+      <li data-reveal><span>03</span><div><h3>Token handshake</h3><p>The frontend is fetched with a one-time session token that the backend turns into a cookie.</p></div></li>
+      <li data-reveal><span>04</span><div><h3>A clean quit</h3><p>Close stdin, wait, SIGTERM the process group, wait, SIGKILL the group. The whole process tree goes with it.</p></div></li>
+      <li data-reveal><span>05</span><div><h3>No race on macOS</h3><p>The backend is spawned straight into its own process group, so group signals reach every child.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="section" id="limits">
+    <header class="section__head" data-reveal>
+      <p class="eyebrow"><b>6</b>Honest limits</p>
+      <h2 class="title">What it does not do, yet or ever.</h2>
+    </header>
+    <div class="bento bento--text">
+      <article class="card" data-reveal>
+        <p class="card__text"><strong>Version 0.1.0, unreleased.</strong> Install from source with <code>uv sync</code>. The five demo apps were built and installed on macOS; CI runs the desktop creator's conformance samples on macOS, Windows and Linux.</p>
+      </article>
+      <article class="card" data-reveal style="--d:1">
+        <p class="card__text"><strong>Distribution is yours.</strong> Creators produce unsigned artifacts. Signing, notarization, store accounts and update hosting stay with whoever ships the app.</p>
+      </article>
+      <article class="card" data-reveal>
+        <p class="card__text"><strong>Mobile runs no process backend.</strong> iOS and Android cannot spawn one. The web and mobile creators support <code>ui.static</code> and <code>backend.wasm</code>, and the checker refuses the rest.</p>
+      </article>
+      <article class="card" data-reveal style="--d:1">
+        <p class="card__text"><strong>Porting can take a few changes.</strong> A backend must bind the given port on loopback, answer a health path, write only to its data directory and exit when stdin closes. Some demos need a small wrapper script for that.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="docs">
+    <header class="section__head" data-reveal>
+      <p class="eyebrow"><b>7</b>Documentation</p>
+      <h2 class="title">Everything is written down.</h2>
+      <p class="lede">The reference pages and the JSON Schema are generated from the code, and CI fails when they drift.</p>
+    </header>
+    <div class="docs-grid">
+      <a class="doc-link" data-reveal href="https://github.com/yannikheizmann/app-anything/blob/main/docs/tutorials/port-your-first-app.md"><span class="label">Tutorial</span><b>Port your first app</b><small>The whole loop in ten minutes.</small></a>
+      <a class="doc-link" data-reveal style="--d:1" href="https://github.com/yannikheizmann/app-anything/blob/main/spec/contract.md"><span class="label">Specification</span><b>Runtime contract</b><small>What every backend and host must do.</small></a>
+      <a class="doc-link" data-reveal style="--d:2" href="https://github.com/yannikheizmann/app-anything/blob/main/docs/reference/cli.md"><span class="label">Reference</span><b>Command line</b><small>init, check, probe, pack, create, and the rest.</small></a>
+      <a class="doc-link" data-reveal href="https://github.com/yannikheizmann/app-anything/blob/main/docs/reference/support-matrix.md"><span class="label">Reference</span><b>Support matrix</b><small>Which creator offers which capability.</small></a>
+      <a class="doc-link" data-reveal style="--d:1" href="https://github.com/yannikheizmann/app-anything/blob/main/docs/how-to/write-a-creator.md"><span class="label">How-to</span><b>Write a creator</b><small>A plugin for a new platform.</small></a>
+      <a class="doc-link" data-reveal style="--d:2" href="https://github.com/yannikheizmann/app-anything/blob/main/docs/README.md"><span class="label">Map</span><b>All documentation</b><small>Tutorials, reference, explanation, ADRs.</small></a>
+    </div>
+  </section>
+
+  <section class="get">
+    <div class="get__card">
+      <svg class="get__mark" aria-hidden="true"><use href="#mark"/></svg>
+      <div>
+        <h2 class="get__title" data-reveal>Your stars, on your desktop.</h2>
+        <p class="get__sub" data-reveal style="--d:1">Clone it, port something, keep the dock.</p>
+      </div>
+      <pre class="get__code" data-reveal style="--d:2"><code>git clone https://github.com/yannikheizmann/app-anything.git
+cd app-anything &amp;&amp; uv sync
+uv run app-anything --version</code></pre>
+      <div class="get__options">
+        <a class="btn btn--dark" href="https://github.com/yannikheizmann/app-anything">View on GitHub<svg class="icon"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn--light" href="https://github.com/yannikheizmann/app-anything/tree/main/demos">Browse the demos</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer__brand">
+    <svg class="mark" aria-hidden="true"><use href="#mark"/></svg>
+    <span class="wordmark">app-anything</span>
+  </div>
+  <nav class="footer__cols" aria-label="Footer">
+    <div>
+      <p>Project</p>
+      <a href="#idea">The idea</a>
+      <a href="#apps">Five apps</a>
+      <a href="#maya">Maya's Monday</a>
+      <a href="trailer.html">Trailer</a>
+    </div>
+    <div>
+      <p>Build on it</p>
+      <a href="https://github.com/yannikheizmann/app-anything/blob/main/docs/README.md">Documentation</a>
+      <a href="https://github.com/yannikheizmann/app-anything/blob/main/spec/format.md">Format</a>
+      <a href="https://github.com/yannikheizmann/app-anything/tree/main/demos">Demos</a>
+      <a href="https://github.com/yannikheizmann/app-anything">GitHub</a>
+    </div>
+  </nav>
+  <p class="footer__legal"><span>app-anything · Apache-2.0</span><span>Upstream names and logos belong to their projects</span></p>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>

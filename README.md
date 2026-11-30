@@ -1,89 +1,222 @@
-# app-anything
+<p align="center">
+  <img src="demos/uptime-kuma/icon.png" width="56" alt="Uptime Kuma demo icon">
+  <img src="demos/excalidraw/icon.png" width="56" alt="Excalidraw demo icon">
+  <img src="demos/vikunja/icon.png" width="56" alt="Vikunja demo icon">
+  <img src="demos/jupyterlab/icon.png" width="56" alt="JupyterLab demo icon">
+  <img src="demos/memos/icon.png" width="56" alt="Memos demo icon">
+</p>
 
-**Turn any web app into an installable app: one shared app format, an agent kit that ports projects into it, and app creators that build each target from it.**
+<h1 align="center">app-anything</h1>
 
-Status: design (30 November 2026). Nothing is implemented yet. This file summarises the research and the direction; [IMPLEMENTATION.md](IMPLEMENTATION.md) is the end-to-end implementation plan.
+<p align="center"><b>Any web app. A real app.</b></p>
 
-## The idea in one picture
+<p align="center">
+  One versioned app format in the middle, many creators around it.<br>
+  Describe a web project once, check it against a rule catalogue,<br>
+  and build installable desktop, web and mobile apps from the same package.
+</p>
 
-ONNX solved "N training frameworks × M runtimes" with one format in the middle: frameworks export to it, runtimes read it. app-anything does the same for apps.
+<p align="center">
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-6965DB?style=flat-square&labelColor=16131F"></a>
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-6965DB?style=flat-square&labelColor=16131F">
+  <img alt="Runtime dependencies: 0" src="https://img.shields.io/badge/runtime%20deps-0-6965DB?style=flat-square&labelColor=16131F">
+  <a href="https://github.com/yannikheizmann/app-anything/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/yannikheizmann/app-anything/actions/workflows/ci.yml/badge.svg"></a>
+</p>
 
-```mermaid
-flowchart LR
-  subgraph IN["Web projects, any framework"]
-    A1["React + Express"]
-    A2["Vue, static"]
-    A3["Flask / FastAPI"]
-    A4["vanilla JS + Python"]
-  end
-  F["The app-anything format<br/>manifest · icon · runtime contract"]
-  P["Package<br/>built, portable, self-contained"]
-  subgraph OUT["App creators"]
-    C1["Desktop: macOS · Windows · Linux"]
-    C2["Web / PWA"]
-    C3["Android · iOS"]
-  end
-  A1 & A2 & A3 & A4 -->|"agent + checker port it"| F
-  F -->|pack| P
-  P --> C1 & C2 & C3
+<p align="center">
+  <a href="https://yannikheizmann.github.io/app-anything/">Website</a> ·
+  <a href="https://yannikheizmann.github.io/app-anything/trailer.html">Trailer</a> ·
+  <a href="docs/">Documentation</a> ·
+  <a href="demos/">Demos</a> ·
+  <a href="spec/format.md">Format specification</a>
+</p>
+
+---
+
+Five of the most-starred self-hosted web apps on GitHub, each pinned to an
+exact upstream release, packed with app-anything and built into real macOS
+`.app` bundles. Installed to `~/Applications`. Launched from the dock. No
+terminal, no `docker compose`, no port to remember.
+
+| | App | Pinned release | License | Stack |
+|---|---|---|---|---|
+| <img src="demos/uptime-kuma/icon.png" width="32" alt=""> | **Uptime Kuma** | `2.5.12` | MIT | Node backend + Vue |
+| <img src="demos/excalidraw/icon.png" width="32" alt=""> | **Excalidraw** | `v0.18.1` | MIT | Static React SPA |
+| <img src="demos/vikunja/icon.png" width="32" alt=""> | **Vikunja** | `v2.8.0` | AGPL-3.0 | Go binary + Vue |
+| <img src="demos/jupyterlab/icon.png" width="32" alt=""> | **JupyterLab** | `4.6.6` | BSD-3-Clause | Python backend |
+| <img src="demos/memos/icon.png" width="32" alt=""> | **Memos** | `26.11.3` | MIT | Go binary + React |
+
+Static frontend only, a Node.js backend, a Python backend and a prebuilt Go
+binary: every runtime the format supports, one format for all of them.
+The recipes are in [`demos/`](demos/).
+
+## What it is
+
+A web app borrows two things it never has to think about: the user's browser
+and the developer's server. An installable app has to bring both itself, plus
+a supervised backend process, a data directory, an icon, and a clean exit.
+app-anything puts **one format** between web projects and platforms, the way
+ONNX sits between training frameworks and runtimes:
+
+```
+web project ──init──▶ app-anything/manifest.json ──check──▶ ──pack──▶ .aapkg ──create──▶ desktop · web · mobile
 ```
 
-| ONNX | app-anything |
+- **The format** is a frozen, versioned manifest contract: an
+  `app-anything/manifest.json`, a 1024 px icon, a declared set of
+  capabilities (`ui.static`, `backend.process`, `fs.app-data`, …) and a
+  runtime contract every backend and every host must obey.
+- **`check`** runs a catalogue of 27 conformance rules, static and dynamic:
+  it actually starts your backend on a host-chosen port, polls its health
+  path, performs the token handshake, closes stdin and counts survivors.
+- **`pack`** writes a deterministic `.aapkg` package: the built frontend, the
+  backend as source plus lock file, and the check report.
+- **`create`** hands the package to a **creator**, a plugin that builds one
+  platform. Reference creators: desktop (Tauri, macOS · Windows · Linux),
+  web, and mobile (Capacitor, Android · iOS). A creator that cannot honour a
+  required capability says so *before* building, by rule ID.
+
+## Quickstart
+
+app-anything needs Python 3.11+ and [uv](https://docs.astral.sh/uv/). The
+core package has zero runtime dependencies.
+
+```console
+$ git clone https://github.com/yannikheizmann/app-anything.git
+$ cd app-anything
+$ uv sync
+$ uv run app-anything --version
+app-anything 0.1.0
+```
+
+Port the bundled Python example. Copy it first; `init` writes the manifest:
+
+```console
+$ cp -r examples/python-http notes && cd notes
+$ uv run app-anything init --answer id=dev.maya.notes --answer name=Notes --answer version=0.1.0 .
+wrote app-anything/manifest.json
+
+$ uv run app-anything check .
+25 passed, 0 failed, 2 skipped, 0 internal
+
+$ uv run app-anything probe .
+started: True ready: True stop: clean survivors: 0
+health: 200 external: False token: handshake browser: False wildcard-cors: False
+writes: project=0 home=0 stdout-lines=0
+
+$ uv run app-anything pack .
+packed …/notes/dist/dev.maya.notes-0.1.0.aapkg
+```
+
+The web creator cannot host a process backend, and the checker tells you
+before any build work happens:
+
+```console
+$ uv run app-anything check --target web .
+FAIL  AA601 A creator can build the requested target with every required capability [error]
+        -: web cannot build web: missing backend.process
+```
+
+The desktop creator can. With a Rust toolchain and the Tauri CLI installed
+(`app-anything doctor` reports what is missing):
+
+```console
+$ uv run app-anything create dist/dev.maya.notes-0.1.0.aapkg desktop macos
+```
+
+The ten-minute [tutorial](docs/tutorials/port-your-first-app.md) walks the
+whole loop, `init → check → probe → check --target → pack → create`, and is
+executed by the test suite so it cannot silently rot. For agents there is a
+porting [skill](skills/app-anything-port/SKILL.md) and an MCP server
+(`app-anything-mcp`) generated from the same typed operations as the CLI.
+
+## Maya's Monday
+
+> **9:00**: she opens the **Uptime Kuma** app from her dock; everything is
+> green, no terminal involved. **9:15** standup: she sketches the new event
+> pipeline in **Excalidraw**. **11:00**: sprint planning in **Vikunja**.
+> **14:00**: churn analysis in **JupyterLab**, notebooks saved in a local
+> folder. **16:00**: a memo in **Memos** before the day wraps up.
+>
+> Before: five IDE windows, four terminal tabs, two `docker compose` files,
+> a page of `npm run dev` commands to type every morning. After: five icons
+> in the dock. Zero ports to remember. Her tools behave like tools again.
+> They're just *apps*.
+
+The full story and the recipes behind it are in
+[`demos/README.md`](demos/README.md); the
+[trailer](https://yannikheizmann.github.io/app-anything/trailer.html) tells
+it in about a minute.
+
+## The proof
+
+Every recipe in [`demos/`](demos/) was run end to end on a real Mac with its
+pinned release: `prepare.sh` → `check` → `pack` → `create`. Every package was
+then built by the desktop creator into a real macOS `.app` bundle,
+smoke-tested, and installed to `~/Applications`. Memos was launched end to
+end: its backend answered `/healthz` inside the bundle, and quitting the app
+left zero surviving processes.
+
+The recipes distribute **only files we wrote**: the manifest, a `NOTICE.md`,
+a small wrapper script where needed, and an icon we generated ourselves.
+No upstream code, binaries or artwork is in this repository; `prepare.sh`
+fetches each project at its exact pinned release. Read the
+[licensing model](demos/README.md#licensing-model--read-this) before
+building one.
+
+## How it works
+
+The core is a stdlib-only Python package in which `spec` is the single source
+of truth: the manifest is described once as frozen dataclasses, and the JSON
+Schema, the CLI arguments and the reference docs are all generated from it
+(CI fails if they drift). Creators are plugins that import only the public
+`app_anything.sdk`. Inside desktop bundles, a **Rust runner** supervises the
+packaged backend: it picks a loopback port, passes `PORT`, `APP_TOKEN` and
+`APP_DATA_DIR`, waits for the health path, serves the token handshake, and
+on quit stops it in order (close stdin, SIGTERM the process group, SIGKILL
+the group), cleaning up the whole process tree. On macOS the backend is
+spawned into its own process group atomically, so there is no race window.
+The Python reference host and the Rust runner implement the
+[runtime contract](spec/contract.md) independently and must pass the same
+conformance cases. Details: [architecture](docs/explanation/architecture.md),
+[two hosts, one contract](docs/explanation/two-hosts-one-contract.md).
+
+## Honest limits
+
+- **Version 0.1.0, unreleased.** Install from source as shown above; there is
+  no published package yet.
+- **The five demo apps were verified on macOS.** The CI workflow runs the
+  desktop creator through its conformance samples on macOS, Windows and
+  Linux, but the demo apps themselves have only been built and installed on
+  a Mac.
+- **Artifacts are unsigned.** Signing, notarization, store accounts and
+  update hosting are the app author's concern and out of scope
+  ([ADR-0014](docs/decisions/ADR-0014-distribution-out-of-scope.md)).
+- **Mobile cannot run a process backend.** iOS and Android do not allow it;
+  the mobile and web creators support `ui.static` and `backend.wasm`, not
+  `backend.process`. The checker refuses rather than producing a broken app.
+  See the [support matrix](docs/reference/support-matrix.md).
+- **Building desktop apps needs a Rust toolchain and the Tauri CLI.**
+  `app-anything doctor` reports what your machine is missing.
+- **Porting is not always zero-change.** A backend must obey the
+  [runtime contract](spec/contract.md): bind the given port on loopback,
+  answer a health path, write only to its data directory, exit on stdin
+  close. Some demos need a small wrapper script for that.
+
+## Documentation
+
+| | |
 |---|---|
-| Training framework | Web framework |
-| Exporter (`torch.onnx.export`) | Porting agent, guided by a skill and the checker |
-| `.onnx` file | Package |
-| Versioned operator set (opset) | Versioned capability set |
-| Runtime | App creator |
-| "Unsupported operator" | "Capability `backend.process` is not supported by the iOS creator" |
-| Backend test suite | Creator and host conformance suites |
+| **Start** | [Port your first app](docs/tutorials/port-your-first-app.md) · [Web and desktop from one package](docs/tutorials/web-and-desktop-from-one-package.md) |
+| **Specification** | [Format](spec/format.md) · [Runtime contract](spec/contract.md) · [Package](spec/package.md) · [Creator protocol](spec/creator-protocol.md) · [Rules](spec/generated/rules.md) · [Capabilities](spec/generated/capabilities.md) |
+| **Reference** | [CLI](docs/reference/cli.md) · [Support matrix](docs/reference/support-matrix.md) · [Errors](docs/reference/errors.md) · [SDK](docs/reference/sdk.md) |
+| **Extend** | [Write a creator](docs/how-to/write-a-creator.md) · [Add a rule](docs/how-to/add-a-rule.md) · [Run the conformance suite](docs/how-to/run-the-conformance-suite.md) |
+| **Why** | [Architecture](docs/explanation/architecture.md) · [Security model](docs/explanation/security-model.md) · [Decisions (ADRs)](docs/decisions/) |
 
-The analogy fits unusually well because web frontends are already portable: the same HTML, CSS and JavaScript run in every webview. The format carries the frontend unchanged; the real work is everything around it.
+The full map is in [`docs/README.md`](docs/README.md). The original research
+and implementation plan is [IMPLEMENTATION.md](IMPLEMENTATION.md).
 
-## Scope
+## License
 
-- **In:** the format, the porting kit (`init`, `check`, `dev`, skill, MCP wrapper), the packer, the creator interface, reference creators, conformance suites.
-- **Out:** distribution. Signing identities, notarization, store accounts and update hosting are the concern of whoever builds and ships an app. Creators produce unsigned artifacts and at most pass the author's own signing credentials through to the platform tooling.
-
-## What the research found
-
-Researched 29–30 November 2026 from primary sources (official docs, release pages, GitHub API). The sourced notes are archived outside the repository; the conclusions that shape the design are below.
-
-### A. What an app needs that a web app gets for free
-
-A web app borrows the user's browser and the developer's server. An app has to bring seven things itself:
-
-| # | Addition | What it replaces | Design consequence |
-|---|---|---|---|
-| 1 | **Shell**: native window rendering HTML | The browser | Reuse an existing shell (Tauri, Electron, Capacitor). Bundled Chromium is 115–151 MB; system webviews are a few MB but differ across macOS, Windows and Linux |
-| 2 | **Origin and bridge** to the backend | Same-origin `https://` | `file://` breaks ES modules (tested: reach fails in Chrome). A loopback backend is reachable by any local process, so it needs `127.0.0.1` only, a free port, a per-launch token |
-| 3 | **Backend runtime** inside the app | The server | Python etc. must be bundled per OS and CPU. The child process must be supervised: readiness, logs, shutdown, no orphans. Windows has no SIGTERM |
-| 4 | **Data and file access** | Server disk | The installed app folder is read-only; state goes to a per-user data directory. User folders come from a native dialog |
-| 5 | **OS integration** | Browser chrome | Icon sets, single instance, "open with", window state, menus |
-| 6 | **Packaging and trust** | A URL | Installers per OS, built on that OS. Signing: an app-author concern (out of scope) |
-| 7 | **Updates** | Reload | Update client + signed feed: also an app-author concern; the format only declares a feed |
-
-Mobile is a different world: iOS and Android cannot spawn a separate backend process at all. A backend there must run inside the webview (WebAssembly, e.g. Pyodide) or be ported to JavaScript. The format must make this explicit rather than produce broken apps.
-
-### B. What already exists
-
-- **Shells are solved and plentiful.** Electron 45, Tauri 2.13 (Tauri 3 alpha adds optional bundled Chromium), Wails 3, Electrobun 2, pywebview, Capacitor 8. Do not build another.
-- **One-command wrappers cover the easy cases.** Pake turns a URL or static folder into a Tauri app. `deno desktop` (Deno 2.9) turns a whole project into a desktop app, but only for JavaScript backends.
-- **Agent tooling is per framework.** Skill packs for Tauri (56 skills, 36K installs), Electron and Capacitor (40 skills, 49K installs); MCP servers for testing running Tauri and Electron apps. None ports a project to a framework-neutral format, none checks conformance.
-- **The recurring field failures are few and known:** a frozen backend when its stdout pipe fills, macOS quarantine making bundled binaries fail silently, orphaned processes after quit, PID reuse killing unrelated programs, windows loading before the backend is ready, green CI runs shipping un-notarized apps.
-- **CLI-Anything** (the name's inspiration, 68K stars) is the model for the agent side: one methodology document, thin per-agent adapters, a fixed artifact shape, validation by running the real software and inspecting its output, `--json` everywhere.
-- **Agent interface evidence:** in a 500-run evaluation, a command-line tool taught by a short skill matched an MCP server on correctness at a sixth of the cost on hard tasks. So: CLI first, short skill, MCP as a thin wrapper.
-- **Protocol precedents:** every format that wraps arbitrary web apps converges on the same facts: port, health path, data directory, start command, identity, icon. Formats spread when conformance means *adding a file* (Procfile, MCP Bundles, AGENTS.md) and die when it means *redesigning the app* (Sandstorm) or when they standardise one vendor's runtime (W3C MiniApp, discontinued 2026).
-
-**The gap:** nothing free and general takes "frontend folder + backend in any language" to a finished app on several targets, and nothing lets an agent port and verify a project against a neutral format.
-
-## The design in brief
-
-1. **The format**: a folder `app-anything/` with `manifest.json` and one 1024 px `icon.png`, plus values read from files the project already has (`manifest.webmanifest`, `package.json`, `pyproject.toml`).
-2. **Capabilities** (`ui.static`, `backend.process`, `backend.wasm`, `fs.user-folder`, …) are versioned like ONNX opsets. Apps declare what they require; creators declare what they support; mismatches are reported before building.
-3. **The runtime contract**: seven backend rules (bind the given `PORT` on loopback, answer a health path, never open a browser, write only to `APP_DATA_DIR`, exit on stdin close or SIGTERM, log to stdout, honour `APP_TOKEN`) and five frontend rules (`index.html` at the root, relative URLs, nothing essential from the network, no hard-coded host, strict-CSP compatible).
-4. **The package**: the built, platform-independent artifact. The backend travels as source plus lock file; each creator bundles the runtime for its target.
-5. **The porting kit**: `init` detects once and writes explicit values; `check` runs static rules and dynamic ones (it actually spawns the backend and probes it); `dev` runs the project exactly as an app would; a short skill teaches the loop.
-6. **Creators** are plugins behind one interface (`describe`, `create`), in-process or as external executables in any language. Reference creators: desktop (Tauri), web, mobile (Capacitor).
-
-Reach is the first real project to port: five small changes (port from `PORT`, no browser opening, writes under `APP_DATA_DIR`, relative URLs, project folder from config) make it a desktop app. Its route to mobile is a product decision: run the crawler in the webview or port it to JavaScript.
+[Apache-2.0](LICENSE). The demo recipes wrap third-party projects that keep
+their own licenses; see each recipe's `NOTICE.md`.

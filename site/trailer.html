@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maya's Monday — an app-anything trailer</title>
+  <meta name="description" content="Five self-hosted web apps, one engineer, one Monday. Before: terminal chaos. After: five icons in the dock.">
+  <meta name="theme-color" content="#0E0C14">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="trailer.css">
+</head>
+<body>
+
+<div class="viewport" id="viewport">
+  <div class="stage" id="stage" data-scene="title" role="img" aria-label="Animated trailer: Maya's Monday. Before, terminal windows and docker compose files. After, five app icons in the dock: Uptime Kuma at 9:00, Excalidraw at 9:15, Vikunja at 11:00, JupyterLab at 14:00, Memos at 16:00.">
+
+    <div class="wallpaper"></div>
+
+    <div class="menubar">
+      <span class="menubar__mark"><svg viewBox="0 0 32 32"><rect x="2" y="2" width="12.5" height="12.5" rx="3.6"/><rect class="lit" x="17.5" y="2" width="12.5" height="12.5" rx="3.6"/><rect x="2" y="17.5" width="12.5" height="12.5" rx="3.6"/><rect x="17.5" y="17.5" width="12.5" height="12.5" rx="3.6"/></svg></span>
+      <b id="menu-app">Finder</b>
+      <span class="menubar__clock"><span>Mon</span> <span id="clock">8:47</span></span>
+    </div>
+
+    <section class="scene scene--title" data-id="title">
+      <p class="kicker">app-anything presents</p>
+      <h1>Maya's Monday</h1>
+      <p class="sub">Five self-hosted web apps. One engineer. One day.</p>
+    </section>
+
+    <section class="scene scene--before" data-id="before">
+      <div class="tty" style="--i:0;--x:150px;--y:150px;--r:-3deg">
+        <div class="tty__bar"><i></i><i></i><i></i><span>monitoring — zsh</span></div>
+        <p><b>~/monitoring $</b> docker compose up -d</p>
+        <p class="dim">[+] Running 3/3</p>
+        <p><b>~/monitoring $</b> docker compose logs -f</p>
+      </div>
+      <div class="tty" style="--i:1;--x:620px;--y:110px;--r:2deg">
+        <div class="tty__bar"><i></i><i></i><i></i><span>whiteboard — npm</span></div>
+        <p><b>~/whiteboard $</b> npm install</p>
+        <p class="dim">resolving dependencies…</p>
+        <p><b>~/whiteboard $</b> npm run dev</p>
+      </div>
+      <div class="tty" style="--i:2;--x:1080px;--y:180px;--r:-1.5deg">
+        <div class="tty__bar"><i></i><i></i><i></i><span>tasks — zsh</span></div>
+        <p><b>~/tasks $</b> docker compose -f compose.dev.yml up</p>
+        <p class="err">Error: listen EADDRINUSE 127.0.0.1:3000</p>
+        <p><b>~/tasks $</b> lsof -i :3000</p>
+      </div>
+      <div class="tty" style="--i:3;--x:300px;--y:470px;--r:2.5deg">
+        <div class="tty__bar"><i></i><i></i><i></i><span>analysis — python</span></div>
+        <p><b>~/analysis $</b> source .venv/bin/activate</p>
+        <p><b>~/analysis $</b> jupyter lab</p>
+        <p class="dim">copy the URL with the token from the log…</p>
+      </div>
+      <div class="tty" style="--i:4;--x:880px;--y:520px;--r:-2deg">
+        <div class="tty__bar"><i></i><i></i><i></i><span>notes — zsh</span></div>
+        <p><b>~/notes $</b> ./run.sh --port ????</p>
+        <p class="dim">which port was it again?</p>
+        <p><b>~/notes $</b> npm run dev</p>
+      </div>
+      <div class="caption caption--before">
+        <p class="caption__tag">Before</p>
+        <p class="caption__text">Five IDE windows. Four terminal tabs. Two <code>docker compose</code> files. A page of <code>npm run dev</code> commands to type every morning.</p>
+      </div>
+    </section>
+
+    <section class="scene scene--pack" data-id="pack">
+      <div class="pack">
+        <svg class="pack__mark" viewBox="0 0 32 32"><rect x="2" y="2" width="12.5" height="12.5" rx="3.6"/><rect class="lit" x="17.5" y="2" width="12.5" height="12.5" rx="3.6"/><rect x="2" y="17.5" width="12.5" height="12.5" rx="3.6"/><rect x="17.5" y="17.5" width="12.5" height="12.5" rx="3.6"/></svg>
+        <h2>One format. Many creators.</h2>
+        <p class="pack__flow"><span>init</span><i></i><span>check</span><i></i><span>pack</span><i></i><span>create</span></p>
+        <p class="pack__sub">Each app packed once, built by the desktop creator into a real macOS <code>.app</code>.</p>
+      </div>
+    </section>
+
+    <section class="scene scene--app scene--kuma" data-id="kuma" style="--c:#5CDD8B">
+      <div class="caption caption--side">
+        <p class="caption__time">9:00</p>
+        <p class="caption__text">She opens <b>Uptime Kuma</b> from her dock. Everything is green. No terminal involved.</p>
+        <p class="chip">Uptime Kuma 2.5.12 · Node backend + Vue</p>
+      </div>
+      <div class="win">
+        <div class="win__bar"><i></i><i></i><i></i><span>Uptime Kuma</span></div>
+        <div class="win__body kuma">
+          <div class="kuma__row" style="--i:0"><i class="up"></i><span class="bar" style="--w:180px"></span><span class="beats"></span><em>up</em></div>
+          <div class="kuma__row" style="--i:1"><i class="up"></i><span class="bar" style="--w:140px"></span><span class="beats"></span><em>up</em></div>
+          <div class="kuma__row" style="--i:2"><i class="up"></i><span class="bar" style="--w:210px"></span><span class="beats"></span><em>up</em></div>
+          <div class="kuma__row" style="--i:3"><i class="up"></i><span class="bar" style="--w:120px"></span><span class="beats"></span><em>up</em></div>
+          <div class="kuma__row" style="--i:4"><i class="up"></i><span class="bar" style="--w:160px"></span><span class="beats"></span><em>up</em></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene scene--app scene--excal" data-id="excal" style="--c:#6965DB">
+      <div class="caption caption--side">
+        <p class="caption__time">9:15</p>
+        <p class="caption__text">Standup. She sketches the new event pipeline in <b>Excalidraw</b>.</p>
+        <p class="chip">Excalidraw v0.18.1 · static React SPA</p>
+      </div>
+      <div class="win">
+        <div class="win__bar"><i></i><i></i><i></i><span>Excalidraw</span></div>
+        <div class="win__body excal">
+          <svg viewBox="0 0 900 520" class="sketch">
+            <g class="d" style="--i:0"><path d="M60 210 L230 206 L234 300 L58 304 Z"/><text x="146" y="262">events</text></g>
+            <g class="d" style="--i:1"><path d="M236 254 C 270 250, 290 258, 320 254 M306 242 L322 254 L306 266"/></g>
+            <g class="d" style="--i:2"><path d="M330 200 L500 196 L504 310 L328 312 Z"/><text x="416" y="262">queue</text></g>
+            <g class="d" style="--i:3"><path d="M506 236 C 560 190, 600 150, 650 132 M636 124 L652 131 L642 145 M506 280 C 560 320, 600 360, 650 380 M638 386 L652 380 L644 366"/></g>
+            <g class="d" style="--i:4"><path d="M660 80 L840 78 L842 170 L662 172 Z"/><text x="750" y="132">workers</text></g>
+            <g class="d" style="--i:5"><path d="M660 330 L840 334 L838 428 L658 426 Z"/><text x="750" y="386">warehouse</text></g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene scene--app scene--vik" data-id="vik" style="--c:#5AA9E6">
+      <div class="caption caption--side">
+        <p class="caption__time">11:00</p>
+        <p class="caption__text">Sprint planning in <b>Vikunja</b>.</p>
+        <p class="chip">Vikunja v2.8.0 · Go binary + Vue</p>
+      </div>
+      <div class="win">
+        <div class="win__bar"><i></i><i></i><i></i><span>Vikunja</span></div>
+        <div class="win__body vik">
+          <div class="vik__col"><p>To do</p><span class="card move" style="--w:70%"></span><span class="card" style="--w:85%"></span><span class="card" style="--w:60%"></span><span class="card" style="--w:75%"></span></div>
+          <div class="vik__col"><p>Doing</p><span class="card" style="--w:80%"></span><span class="slot"></span></div>
+          <div class="vik__col"><p>Done</p><span class="card done" style="--w:65%"></span><span class="card done" style="--w:90%"></span><span class="card done" style="--w:55%"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene scene--app scene--jup" data-id="jup" style="--c:#F37729">
+      <div class="caption caption--side">
+        <p class="caption__time">14:00</p>
+        <p class="caption__text">Churn analysis in <b>JupyterLab</b>, notebooks saved in a local folder.</p>
+        <p class="chip">JupyterLab 4.6.6 · Python backend</p>
+      </div>
+      <div class="win">
+        <div class="win__bar"><i></i><i></i><i></i><span>JupyterLab</span></div>
+        <div class="win__body jup">
+          <aside class="jup__files"><p>~/notebooks</p><span class="is-on">churn.ipynb</span><span>events.csv</span><span>sprint.ipynb</span></aside>
+          <div class="jup__nb">
+            <div class="cell"><em>[1]</em><code>churn = load_events("events.csv")</code></div>
+            <div class="cell"><em>[2]</em><code>churn.by_week().plot.bar()</code></div>
+            <div class="chart"><i style="--h:42%"></i><i style="--h:58%"></i><i style="--h:51%"></i><i style="--h:70%"></i><i style="--h:63%"></i><i style="--h:82%"></i><i style="--h:74%"></i><i style="--h:90%"></i></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene scene--app scene--memos" data-id="memos" style="--c:#F0A55A">
+      <div class="caption caption--side">
+        <p class="caption__time">16:00</p>
+        <p class="caption__text">A memo in <b>Memos</b> before the day wraps up.</p>
+        <p class="chip">Memos 26.11.3 · Go binary + React</p>
+      </div>
+      <div class="win">
+        <div class="win__bar"><i></i><i></i><i></i><span>Memos</span></div>
+        <div class="win__body memos">
+          <div class="memo memo--new"><p class="typing" id="typing"></p><span class="memo__tag">#monday</span></div>
+          <div class="memo"><span class="ln" style="--w:80%"></span><span class="ln" style="--w:55%"></span></div>
+          <div class="memo"><span class="ln" style="--w:68%"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene scene--after" data-id="after">
+      <div class="caption caption--center">
+        <p class="caption__tag">After</p>
+        <p class="caption__big">Five icons in the dock.<br>Zero ports to remember.</p>
+      </div>
+    </section>
+
+    <section class="scene scene--tag" data-id="tag">
+      <h2>Her tools behave like tools again.</h2>
+      <p>They're just <em>apps</em>.</p>
+    </section>
+
+    <section class="scene scene--proof" data-id="proof">
+      <p class="caption__tag">The proof</p>
+      <ul class="proof">
+        <li style="--i:0"><img src="assets/icons/uptime-kuma.png" alt=""><b>Uptime Kuma</b><code>2.5.12</code></li>
+        <li style="--i:1"><img src="assets/icons/excalidraw.png" alt=""><b>Excalidraw</b><code>v0.18.1</code></li>
+        <li style="--i:2"><img src="assets/icons/vikunja.png" alt=""><b>Vikunja</b><code>v2.8.0</code></li>
+        <li style="--i:3"><img src="assets/icons/jupyterlab.png" alt=""><b>JupyterLab</b><code>4.6.6</code></li>
+        <li style="--i:4"><img src="assets/icons/memos.png" alt=""><b>Memos</b><code>26.11.3</code></li>
+      </ul>
+      <p class="proof__text">Pinned upstream releases, packed with app-anything, built into real macOS <code>.app</code> bundles and installed to <code>~/Applications</code>. Memos, launched end to end: <code>/healthz</code> answered inside the bundle, and quit left zero processes behind.</p>
+      <p class="proof__fine">App windows in this trailer are illustrations. Icons are app-anything's own demo badges, not the projects' logos.</p>
+    </section>
+
+    <section class="scene scene--end" data-id="end">
+      <svg class="end__mark" viewBox="0 0 32 32"><rect x="2" y="2" width="12.5" height="12.5" rx="3.6"/><rect class="lit" x="17.5" y="2" width="12.5" height="12.5" rx="3.6"/><rect x="2" y="17.5" width="12.5" height="12.5" rx="3.6"/><rect x="17.5" y="17.5" width="12.5" height="12.5" rx="3.6"/></svg>
+      <h2>app-anything</h2>
+      <p>Any web app. A real app.</p>
+      <p class="end__url">github.com/yannikheizmann/app-anything</p>
+    </section>
+
+    <div class="dock" id="dock">
+      <span class="dock__app" data-app="kuma" style="--n:0"><img src="assets/icons/uptime-kuma.png" alt=""><em>Uptime Kuma</em></span>
+      <span class="dock__app" data-app="excal" style="--n:1"><img src="assets/icons/excalidraw.png" alt=""><em>Excalidraw</em></span>
+      <span class="dock__app" data-app="vik" style="--n:2"><img src="assets/icons/vikunja.png" alt=""><em>Vikunja</em></span>
+      <span class="dock__app" data-app="jup" style="--n:3"><img src="assets/icons/jupyterlab.png" alt=""><em>JupyterLab</em></span>
+      <span class="dock__app" data-app="memos" style="--n:4"><img src="assets/icons/memos.png" alt=""><em>Memos</em></span>
+    </div>
+  </div>
+</div>
+
+<div class="controls" id="controls">
+  <button class="ctl" id="play" type="button" aria-label="Pause">❚❚</button>
+  <div class="progress" id="progress"></div>
+  <button class="ctl" id="restart" type="button" aria-label="Restart">↺</button>
+  <a class="ctl ctl--text" href="index.html">app-anything</a>
+</div>
+
+<script src="js/trailer.js"></script>
+</body>
+</html>
