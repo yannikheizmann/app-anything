@@ -140,10 +140,11 @@ def _run_probe(
 
     port = free_port()
     token = new_token()
+    spec = launch_spec_for(catalog, project)
     env = _sandboxed_environment(home, bin_dir, work)
+    env.update(spec.env or {})
     env.update(contract_environment(project.manifest, port, data_dir, token, os.getpid()))
 
-    spec = launch_spec_for(catalog, project)
     plan = LaunchPlan(
         argv=spec.argv,
         cwd=snapshot if spec.cwd is None or spec.cwd == project.root else spec.cwd,

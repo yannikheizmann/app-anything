@@ -48,6 +48,7 @@ def _run_backend(project: Project, request: DevRequest, context: OperationContex
     spec = launch_spec_for(context.catalog, project)
     env = child_environment(
         dict(os.environ),
+        spec.env or {},
         contract_environment(project.manifest, port, data_dir, token, os.getpid()),
     )
     plan = LaunchPlan(

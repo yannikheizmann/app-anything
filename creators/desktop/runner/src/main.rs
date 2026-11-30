@@ -22,7 +22,7 @@ fn main() {
         let code = smoke::run(&resources, &app_manifest);
         std::process::exit(code);
     }
-    let supervisor = Arc::new(Supervisor::new(app_manifest.clone()));
+    let supervisor = Arc::new(Supervisor::new(app_manifest.clone(), resources.clone()));
     let supervisor_for_setup = supervisor.clone();
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
@@ -40,9 +40,8 @@ fn main() {
         .setup(move |app| {
             let supervisor = supervisor_for_setup.clone();
             app.manage(supervisor.clone());
-            if let Some(window) = window::window_of(app) {
-                window::restrict_navigation(window.clone(), supervisor.clone());
-                window::show_error_when_unhealthy(window, supervisor.clone());
+            if let Ok(window) = window::build(app, &app_manifest) {
+                window::wire_backend(window, supervisor.clone());
             }
             std::thread::spawn(move || supervisor.start());
             Ok(())

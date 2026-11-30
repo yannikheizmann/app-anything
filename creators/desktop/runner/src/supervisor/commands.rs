@@ -10,6 +10,9 @@ pub fn backend_status(supervisor: State<'_, Arc<Supervisor>>) -> String {
 }
 
 #[tauri::command]
-pub fn backend_log_tail(supervisor: State<'_, Arc<Supervisor>>, lines: Option<usize>) -> Vec<String> {
+pub fn backend_log_tail(
+    supervisor: State<'_, Arc<Supervisor>>,
+    lines: Option<usize>,
+) -> Vec<String> {
     supervisor.log_tail(lines.unwrap_or(50))
 }

@@ -2,19 +2,20 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const CASES_DIR: &str = "../../conformance/host/cases";
-const BACKENDS_DIR: &str = "../../conformance/host/backends";
+fn conformance_dir(kind: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../../conformance/host/{kind}"))
+}
 
 struct Case {
     name: String,
     backend_script: String,
-    manifest: serde_json::Value,
     expect: serde_json::Value,
 }
 
 fn load_cases() -> Vec<Case> {
     let mut cases = Vec::new();
-    let entries = fs::read_dir(CASES_DIR).expect("conformance/host/cases must exist next to the repo");
+    let entries = fs::read_dir(conformance_dir("cases"))
+        .expect("conformance/host/cases must exist next to the repo");
     let mut paths: Vec<PathBuf> = entries.flatten().map(|entry| entry.path()).collect();
     paths.sort();
     for path in paths {
@@ -29,7 +30,6 @@ fn load_cases() -> Vec<Case> {
         cases.push(Case {
             name,
             backend_script,
-            manifest,
             expect: document["expect"].clone(),
         });
     }
@@ -38,11 +38,15 @@ fn load_cases() -> Vec<Case> {
 }
 
 fn build_project(case: &Case) -> PathBuf {
-    let root = std::env::temp_dir().join(format!("aa-runner-conformance-{}-{}", case.name, std::process::id()));
+    let root = std::env::temp_dir().join(format!(
+        "aa-runner-conformance-{}-{}",
+        case.name,
+        std::process::id()
+    ));
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(&root).expect("create project dir");
     fs::copy(
-        Path::new(BACKENDS_DIR).join(&case.backend_script),
+        Path::new(&conformance_dir("backends")).join(&case.backend_script),
         root.join(&case.backend_script),
     )
     .expect("copy backend script");
@@ -52,7 +56,7 @@ fn build_project(case: &Case) -> PathBuf {
 
 fn run_case(case: &Case) -> serde_json::Value {
     let project = build_project(case);
-    let case_path = Path::new(CASES_DIR).join(format!("{}.json", case.name));
+    let case_path = conformance_dir("cases").join(format!("{}.json", case.name));
     let output = Command::new(env!("CARGO_BIN_EXE_aa-runner"))
         .arg("--aa-probe-case")
         .arg(&case_path)
@@ -68,7 +72,8 @@ fn run_case(case: &Case) -> serde_json::Value {
     );
     let stdout = String::from_utf8_lossy(&output.stdout);
     let line = stdout.lines().last().unwrap_or_default();
-    serde_json::from_str(line).unwrap_or_else(|error| panic!("invalid probe report for {}: {error}\n{stdout}", case.name))
+    serde_json::from_str(line)
+        .unwrap_or_else(|error| panic!("invalid probe report for {}: {error}\n{stdout}", case.name))
 }
 
 fn assert_expectation(case: &Case, result: &serde_json::Value) {
@@ -92,7 +97,12 @@ fn assert_expectation(case: &Case, result: &serde_json::Value) {
                 expected
             );
         } else if expected.is_null() {
-            assert!(result[key].is_null(), "{}: {key} should be null, got {}", case.name, result[key]);
+            assert!(
+                result[key].is_null(),
+                "{}: {key} should be null, got {}",
+                case.name,
+                result[key]
+            );
         } else {
             assert_eq!(
                 &result[key], expected,
@@ -119,8 +129,17 @@ fn runner_passes_every_conformance_case() {
 #[test]
 fn every_case_names_an_existing_backend() {
     for case in load_cases() {
-        let path = Path::new(BACKENDS_DIR).join(&case.backend_script);
-        assert!(path.is_file(), "{}: missing backend {}", case.name, path.display());
-        assert!(case.expect.as_object().is_some(), "{}: expectations must be an object", case.name);
+        let path = conformance_dir("backends").join(&case.backend_script);
+        assert!(
+            path.is_file(),
+            "{}: missing backend {}",
+            case.name,
+            path.display()
+        );
+        assert!(
+            case.expect.as_object().is_some(),
+            "{}: expectations must be an object",
+            case.name
+        );
     }
 }

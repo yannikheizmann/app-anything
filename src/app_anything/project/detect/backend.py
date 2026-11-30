@@ -48,6 +48,29 @@ def _any_dependency(root: Path, package: Mapping[str, JsonValue], name: str) -> 
     return _depends(package, name) or _pyproject_depends(root, name) or _requirements_mention(root, name)
 
 
+def _flask_entry(root: Path) -> str:
+    # why: `flask run` never reads PORT (flask 3 hard-codes 5000), so a
+    # why: proposal can only honor the contract through the app's own main
+    # why: block (https://flask.palletsprojects.com/en/stable/cli/)
+    app_py = root / "app.py"
+    if app_py.is_file():
+        text = app_py.read_text(encoding="utf-8", errors="replace")
+        if "__main__" in text and ".run(" in text:
+            return "python app.py"
+    return "python -m flask --app app run --host=127.0.0.1"
+
+
+def _fastapi_entry(root: Path) -> str:
+    # why: uvicorn reads UVICORN_PORT, not the contract's PORT, so prefer
+    # why: the app's own main block when one exists (https://www.uvicorn.org/#command-line)
+    app_py = root / "app.py"
+    if app_py.is_file():
+        text = app_py.read_text(encoding="utf-8", errors="replace")
+        if "__main__" in text and "run(" in text:
+            return "python app.py"
+    return "python -m uvicorn app:app --host=127.0.0.1"
+
+
 @detector("flask", Facet.BACKEND)
 class FlaskDetector:
     def detect(self, root: Path) -> Proposal | None:
@@ -56,7 +79,7 @@ class FlaskDetector:
             return None
         values: dict[str, JsonValue] = {
             "backend.runtime": "python>=3.11",
-            "backend.entry": "python -m flask --app app run --host=127.0.0.1",
+            "backend.entry": _flask_entry(root),
             "backend.sources": ["app.py", "src/**", "templates/**", "static/**", "requirements.txt"],
             "frontend.served_by": "backend",
             "requires": ["backend.process"],
@@ -80,7 +103,7 @@ class FastApiDetector:
             return None
         values: dict[str, JsonValue] = {
             "backend.runtime": "python>=3.11",
-            "backend.entry": "python -m uvicorn app:app --host=127.0.0.1",
+            "backend.entry": _fastapi_entry(root),
             "backend.sources": ["app.py", "src/**", "requirements.txt"],
             "requires": ["backend.process"],
         }

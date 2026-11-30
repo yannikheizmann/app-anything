@@ -1,0 +1,15 @@
+{
+  "capabilities_version": 1,
+  "format": "0.1",
+  "frontend": {
+    "build": "bash app-anything/aa-build.sh",
+    "dist": "excalidraw-app/build",
+    "served_by": "host"
+  },
+  "id": "com.excalidraw.app",
+  "name": "Excalidraw",
+  "requires": [
+    "ui.static"
+  ],
+  "version": "0.18.1"
+}

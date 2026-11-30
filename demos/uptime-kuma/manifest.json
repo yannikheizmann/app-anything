@@ -1,0 +1,36 @@
+{
+    "format": "0.1",
+    "capabilities_version": 1,
+    "id": "io.github.uptime-kuma",
+    "name": "Uptime Kuma",
+    "version": "2.5.12",
+    "requires": [
+        "ui.static",
+        "backend.process",
+        "fs.app-data",
+        "net.outbound"
+    ],
+    "frontend": {
+        "dist": "dist",
+        "build": "true",
+        "served_by": "backend"
+    },
+    "backend": {
+        "runtime": "node>=20.4.0",
+        "entry": "sh aa-run.sh",
+        "sources": [
+            "aa-run.sh",
+            "package.json",
+            "package-lock.json",
+            "server/**",
+            "src/**",
+            "db/**",
+            "extra/**",
+            "dist/**"
+        ],
+        "lock": "package-lock.json",
+        "health": "/setup-database-info",
+        "start_timeout": 900,
+        "stop_timeout": 60
+    }
+}

@@ -4,19 +4,6 @@ pub trait ManagedProcess: Send + Sync {
     fn wait(&self) -> Option<i32>;
 }
 
-pub fn put_process_in_group(pid: u32) {
-    #[cfg(target_family = "unix")]
-    {
-        unsafe {
-            let _ = setpgid(pid as i32, pid as i32);
-        }
-    }
-    #[cfg(not(target_family = "unix"))]
-    {
-        let _ = pid;
-    }
-}
-
 pub fn terminate_tree(pid: u32) {
     #[cfg(target_family = "unix")]
     {
@@ -90,6 +77,5 @@ const SIGKILL: i32 = 9;
 
 #[cfg(target_family = "unix")]
 extern "C" {
-    fn setpgid(pid: i32, pgid: i32) -> i32;
     fn kill(pgid: i32, signal: i32) -> i32;
 }

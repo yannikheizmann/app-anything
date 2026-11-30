@@ -1,0 +1,25 @@
+{
+  "format": "0.1",
+  "capabilities_version": 1,
+  "id": "io.vikunja.demo",
+  "name": "Vikunja",
+  "version": "2.8.0",
+  "requires": ["ui.static", "backend.process", "fs.app-data"],
+  "frontend": {
+    "dist": "public",
+    "served_by": "backend"
+  },
+  "backend": {
+    "runtime": "binary",
+    "entry": "./aa-run.sh",
+    "sources": ["bin/**", "public/index.html", "aa-run.sh"],
+    "health": "/api/v1/info",
+    "start_timeout": 30,
+    "prebuilt": {
+      "aarch64-apple-darwin": "bin/vikunja",
+      "x86_64-apple-darwin": "bin/vikunja",
+      "x86_64-unknown-linux-gnu": "bin/vikunja",
+      "x86_64-pc-windows-msvc": "bin/vikunja"
+    }
+  }
+}

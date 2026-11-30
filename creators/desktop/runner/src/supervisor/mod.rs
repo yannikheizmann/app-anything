@@ -15,6 +15,7 @@ use crate::manifest::{Backend, Manifest};
 
 pub struct Supervisor {
     manifest: Manifest,
+    resources: PathBuf,
     running: AtomicBool,
     pub port: u16,
     pub token: String,
@@ -23,10 +24,11 @@ pub struct Supervisor {
 }
 
 impl Supervisor {
-    pub fn new(manifest: Manifest) -> Self {
+    pub fn new(manifest: Manifest, resources: PathBuf) -> Self {
         let port = free_port();
         Self {
             manifest,
+            resources,
             running: AtomicBool::new(false),
             port,
             token: new_token(),
@@ -50,14 +52,9 @@ impl Supervisor {
     fn run_backend(&self, backend: &Backend) {
         let data_dir = data_dir(&self.manifest.id);
         std::fs::create_dir_all(&data_dir).ok();
-        let env = contract::environment(
-            self.port,
-            &self.token,
-            &data_dir,
-            std::process::id(),
-        );
+        let env = contract::environment(self.port, &self.token, &data_dir, std::process::id());
         for attempt in restart::schedule() {
-            match spawn::spawn(backend, &env) {
+            match spawn::spawn(backend, &env, &self.resources.join("backend")) {
                 Ok(handle) => {
                     orphans::record(&self.manifest.id, std::process::id(), handle.pid());
                     self.set_state("starting");
@@ -96,8 +93,23 @@ impl Supervisor {
         }
     }
 
+    pub fn serves_backend(&self) -> bool {
+        matches!(self.manifest.backend.as_ref(), Some(backend) if !backend.entry.is_empty())
+    }
+
+    pub fn name(&self) -> String {
+        self.manifest.name.clone()
+    }
+
+    pub fn version(&self) -> String {
+        self.manifest.version.clone()
+    }
+
     pub fn state(&self) -> String {
-        self.state.lock().map(|state| state.clone()).unwrap_or_default()
+        self.state
+            .lock()
+            .map(|state| state.clone())
+            .unwrap_or_default()
     }
 
     pub fn log_tail(&self, lines: usize) -> Vec<String> {

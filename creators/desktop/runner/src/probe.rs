@@ -6,6 +6,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
+#[cfg(target_family = "unix")]
+use std::os::unix::process::CommandExt as _;
+
 use serde_json::Value;
 
 use crate::contract;
@@ -38,7 +41,10 @@ pub fn run() -> i32 {
 }
 
 fn value_after(args: &[String], flag: &str) -> Option<String> {
-    args.iter().position(|arg| arg == flag).and_then(|index| args.get(index + 1)).cloned()
+    args.iter()
+        .position(|arg| arg == flag)
+        .and_then(|index| args.get(index + 1))
+        .cloned()
 }
 
 #[allow(clippy::too_many_lines)]
@@ -46,8 +52,8 @@ fn probe(case: &Value, project: &Path) -> Value {
     let backend = &case["manifest"];
     let entry = backend["entry"].as_str().unwrap_or_default();
     let health = backend["health"].as_str().unwrap_or("/healthz");
-    let start_timeout = backend["start_timeout"].as_f64().unwrap_or(15.0);
-    let stop_timeout = backend["stop_timeout"].as_f64().unwrap_or(10.0);
+    let start_timeout = backend["start_timeout"].as_f64().unwrap_or(30.0);
+    let stop_timeout = backend["stop_timeout"].as_f64().unwrap_or(5.0);
     let work = temp_dir("aa-probe");
     let data_dir = work.join("data");
     let home = work.join("home");
@@ -63,30 +69,57 @@ fn probe(case: &Value, project: &Path) -> Value {
     let mut env: BTreeMap<String, String> = std::env::vars().collect();
     env.insert("PORT".to_string(), port.to_string());
     env.insert("HOST".to_string(), "127.0.0.1".to_string());
-    env.insert(contract::ENV_DATA_DIR.to_string(), data_dir.to_string_lossy().to_string());
+    env.insert(
+        contract::ENV_DATA_DIR.to_string(),
+        data_dir.to_string_lossy().to_string(),
+    );
     env.insert(contract::ENV_TOKEN.to_string(), token.to_string());
     env.insert("HOME".to_string(), home.to_string_lossy().to_string());
-    env.insert("BROWSER".to_string(), shims.join("browser").to_string_lossy().to_string());
+    env.insert(
+        "BROWSER".to_string(),
+        shims.join("browser").to_string_lossy().to_string(),
+    );
 
     let before_project = count_files(project);
     let before_home = count_files(&home);
 
-    let child = Command::new("python3")
+    let mut command = Command::new("python3");
+    command
         .args(entry.split_whitespace().skip(1))
         .envs(&env)
-        .current_dir(project)
+        .current_dir(project);
+    // why: on macOS std spawns via posix_spawn, so a post-spawn setpgid loses
+    // the exec race with EACCES and group kills silently never work; the
+    // builder flag is applied inside the spawn call instead
+    // (https://doc.rust-lang.org/std/os/unix/process/trait.CommandExt.html)
+    #[cfg(target_family = "unix")]
+    command.process_group(0);
+    command
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn();
+        .stderr(Stdio::null());
+    let child = command.spawn();
     let mut child: Child = match child {
         Ok(child) => child,
         Err(error) => {
-            return json_result(&case, false, false, Value::Null, "absent", "none", 0, 0, 0, false, 0, 0, &format!("spawn failed: {error}"));
+            return json_result(
+                case,
+                false,
+                false,
+                Value::Null,
+                "absent",
+                "none",
+                0,
+                0,
+                false,
+                false,
+                0,
+                0,
+                &format!("spawn failed: {error}"),
+            );
         }
     };
     let pid = child.id();
-    tree::put_process_in_group(pid);
     let stdout = child.stdout.take();
     let stdout_collector = spawn_stdout_collector(stdout);
 
@@ -107,18 +140,22 @@ fn probe(case: &Value, project: &Path) -> Value {
 
     let mut token_status = "absent";
     if ready {
-        let handshake = format!("http://127.0.0.1:{port}/?{}={}", contract::TOKEN_PARAM, token);
+        let handshake = format!(
+            "http://127.0.0.1:{port}/?{}={}",
+            contract::TOKEN_PARAM,
+            token
+        );
         if let Ok((status, text)) = crate::supervisor::health::http_get(&handshake) {
-            let cookie_set = text.to_ascii_lowercase().contains("set-cookie: app_token");
+            let cookie_marker =
+                format!("set-cookie: {}", contract::TOKEN_COOKIE).to_ascii_lowercase();
+            let cookie_set = text.to_ascii_lowercase().contains(&cookie_marker);
             if status == 302 && cookie_set {
                 token_status = "handshake";
             }
         }
     }
 
-    if let Some(stdin) = child.stdin.as_mut() {
-        drop(stdin.take());
-    }
+    drop(child.stdin.take());
     let mut stop_kind = "clean";
     let deadline = Instant::now() + Duration::from_secs_f64(stop_timeout);
     let exited = loop {
@@ -151,7 +188,7 @@ fn probe(case: &Value, project: &Path) -> Value {
     let _ = child.wait();
 
     let survivors = if tree::alive_group(pid) { 1_u64 } else { 0 };
-    let stdout_lines = stdout_collector.join().unwrap_or(0);
+    let stdout_lines = drain_lines(stdout_collector, stop_timeout);
     let browser_opened = browser_log.is_file();
     let project_writes = count_files(project).saturating_sub(before_project);
     let home_writes = count_files(&home).saturating_sub(before_home);
@@ -168,7 +205,7 @@ fn probe(case: &Value, project: &Path) -> Value {
         stop_kind,
         survivors,
         stdout_lines,
-        0,
+        false,
         browser_opened,
         project_writes,
         home_writes,
@@ -192,7 +229,11 @@ fn json_result(
     home_writes: u64,
     error: &str,
 ) -> Value {
-    let error_value = if error.is_empty() { Value::Null } else { Value::String(error.to_string()) };
+    let error_value = if error.is_empty() {
+        Value::Null
+    } else {
+        Value::String(error.to_string())
+    };
     serde_json::json!({
         "case": case.get("title").cloned().unwrap_or(Value::Null),
         "started": started,
@@ -210,7 +251,9 @@ fn json_result(
     })
 }
 
-fn spawn_stdout_collector(stdout: Option<impl Read + Send + 'static>) -> std::thread::JoinHandle<u64> {
+fn spawn_stdout_collector(
+    stdout: Option<impl Read + Send + 'static>,
+) -> std::thread::JoinHandle<u64> {
     std::thread::spawn(move || {
         let Some(mut stream) = stdout else {
             return 0;
@@ -221,11 +264,26 @@ fn spawn_stdout_collector(stdout: Option<impl Read + Send + 'static>) -> std::th
             match stream.read(&mut buffer) {
                 Ok(0) | Err(_) => return lines,
                 Ok(read) => {
-                    lines += read.iter().filter(|byte| **byte == b'\n').count() as u64;
+                    lines += buffer[..read].iter().filter(|byte| **byte == b'\n').count() as u64;
                 }
             }
         }
     })
+}
+
+fn drain_lines(collector: std::thread::JoinHandle<u64>, stop_timeout: f64) -> u64 {
+    // why: a surviving grandchild can inherit the backend's stdout pipe and
+    // hold it open long past the backend's exit, so an unbounded join() would
+    // stall the probe until the survivor dies (https://man7.org/linux/man-pages/man2/pipe.2.html)
+    let deadline = Instant::now() + Duration::from_secs_f64(stop_timeout) + Duration::from_secs(5);
+    while !collector.is_finished() && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    if collector.is_finished() {
+        collector.join().unwrap_or(0)
+    } else {
+        0
+    }
 }
 
 fn count_files(root: &Path) -> u64 {

@@ -23,3 +23,9 @@ target/
 # app-anything build output
 dist/artifacts/
 *.aapkg
+
+# demo recipe build trees (upstream clones + builds never get committed)
+demos/*/build/
+
+# tauri-generated runner artifacts
+creators/desktop/runner/gen/

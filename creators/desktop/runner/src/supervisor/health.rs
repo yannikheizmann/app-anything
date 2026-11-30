@@ -24,11 +24,16 @@ pub fn wait_ready(port: u16, health_path: &str, timeout: f64) -> Result<(), Stri
 
 pub fn http_get(url: &str) -> Result<(u16, String), String> {
     let (host, port, path) = parse_url(url)?;
-    let mut stream = TcpStream::connect((host.as_str(), port)).map_err(|error| error.to_string())?;
+    let mut stream =
+        TcpStream::connect((host.as_str(), port)).map_err(|error| error.to_string())?;
     let request = format!("GET {path} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n");
-    stream.write_all(request.as_bytes()).map_err(|error| error.to_string())?;
+    stream
+        .write_all(request.as_bytes())
+        .map_err(|error| error.to_string())?;
     let mut raw = Vec::new();
-    stream.read_to_end(&mut raw).map_err(|error| error.to_string())?;
+    stream
+        .read_to_end(&mut raw)
+        .map_err(|error| error.to_string())?;
     let text = String::from_utf8_lossy(&raw).to_string();
     let status = text
         .split_whitespace()

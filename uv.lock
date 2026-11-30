@@ -62,10 +62,14 @@ version = "0.1.0"
 source = { editable = "creators/desktop" }
 dependencies = [
     { name = "app-anything" },
+    { name = "pillow" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "app-anything", editable = "." }]
+requires-dist = [
+    { name = "app-anything", editable = "." },
+    { name = "pillow", specifier = ">=10" },
+]
 
 [[package]]
 name = "app-anything-create-mobile"

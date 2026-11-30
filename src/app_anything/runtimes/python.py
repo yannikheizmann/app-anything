@@ -33,16 +33,21 @@ class PythonRuntime:
     def host_launch(self, project: Project, backend: Backend) -> LaunchSpec:
         argv = _rewrite_entry(backend.entry.argv)
         lock = _find_lock(project, backend)
+        # why: importing project files writes __pycache__ into the project
+        # why: tree the contract declares immutable (rule AA301), and bytecode
+        # why: caching is only an optimization, so switch it off
+        # why: (https://docs.python.org/3/using/cmdline.html#envvar-PYTHONDONTWRITEBYTECODE)
+        env = {"PYTHONDONTWRITEBYTECODE": "1"}
         if lock is None:
-            return LaunchSpec(argv, cwd=project.root)
+            return LaunchSpec(argv, cwd=project.root, env=env)
         if lock.name == "uv.lock":
-            return LaunchSpec(("uv", "run", *argv), cwd=project.root)
+            return LaunchSpec(("uv", "run", *argv), cwd=project.root, env=env)
         if lock.name == "requirements.txt":
             entry = list(argv)
             if entry and entry[0] in (sys.executable, "python", "python3"):
                 entry[0] = _interpreter_for(lock)
-            return LaunchSpec(tuple(entry), cwd=project.root)
-        return LaunchSpec(argv, cwd=project.root)
+            return LaunchSpec(tuple(entry), cwd=project.root, env=env)
+        return LaunchSpec(argv, cwd=project.root, env=env)
 
     def collect(self, project: Project, backend: Backend, dest: Path) -> CollectedBackend:
         if backend.lock is None:
@@ -117,10 +122,13 @@ def _venv_python(venv_dir: Path) -> Path:
 
 
 def _build_venv(venv_dir: Path, lock: Path) -> None:
+    for stale in venv_dir.parent.glob(f"{venv_dir.name}.building-*"):
+        shutil.rmtree(stale, ignore_errors=True)
     building = venv_dir.with_name(f"{venv_dir.name}.building-{os.getpid()}")
     shutil.rmtree(building, ignore_errors=True)
     shutil.rmtree(venv_dir, ignore_errors=True)
-    venv_module.create(building, with_pip=True)
+    # why: standalone-build interpreters abort when run as copied binaries but resolve through symlinks (https://github.com/astral-sh/python-build-standalone)
+    venv_module.EnvBuilder(symlinks=os.name != "nt", with_pip=True).create(building)
     install = subprocess.run(
         [str(_venv_python(building)), "-m", "pip", "install", "--quiet", "--no-input", "-r", str(lock)],
         capture_output=True,

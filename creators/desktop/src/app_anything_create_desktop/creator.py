@@ -3,6 +3,8 @@ import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
+from PIL import Image
+
 from app_anything.sdk import (
     Artifact,
     CreateRequest,
@@ -17,6 +19,8 @@ from app_anything.sdk import (
     creator,
     offers_of,
 )
+
+_ICON_SIZE = 512
 
 INFO = CreatorInfo(
     id="desktop",
@@ -121,7 +125,11 @@ class _App:
 def _copy_runner(workspace: Path) -> None:
     for candidate in _runner_sources():
         if (candidate / "Cargo.toml").is_file():
-            shutil.copytree(candidate, workspace / "src-tauri")
+            shutil.copytree(
+                candidate,
+                workspace / "src-tauri",
+                ignore=shutil.ignore_patterns("target", "gen"),
+            )
             return
     raise CreatorError(
         "the aa-runner crate was not found",
@@ -147,33 +155,18 @@ def _copy_resources(request: CreateRequest, app: _App, workspace: Path) -> None:
     backend = request.package_path / "backend" / "source"
     if backend.is_dir():
         shutil.copytree(backend, resources / "backend")
-    shutil.copy2(request.package_path / "aapkg.json", resources / "manifest.json")
+    (resources / "manifest.json").write_text(json.dumps(app.manifest, sort_keys=True, indent=2), encoding="utf-8")
 
 
 def _write_tauri_conf(app: _App, workspace: Path) -> None:
-    window = app.manifest.get("window")
-    if not isinstance(window, dict):
-        window = {}
     conf = {
         "productName": app.name,
         "version": app.version,
         "identifier": app.id,
         "build": {"frontendDist": "../resources/frontend"},
-        "app": {
-            "windows": [
-                {
-                    "title": str(window.get("title") or app.name),
-                    "width": int(window.get("width", 1200)),
-                    "height": int(window.get("height", 800)),
-                    "minWidth": int(window.get("min_width", 480)),
-                    "minHeight": int(window.get("min_height", 320)),
-                    "resizable": bool(window.get("resizable", True)),
-                }
-            ],
-        },
         "bundle": {
             "active": True,
-            "resources": ["../resources/*"],
+            "resources": ["../resources/**/*"],
             "icon": ["icons/icon.png"],
             "targets": "all",
         },
@@ -188,12 +181,31 @@ def _copy_icon(request: CreateRequest, workspace: Path) -> None:
     icons.mkdir(exist_ok=True)
     icon = request.package_path / "assets" / "icon.png"
     if icon.is_file():
-        shutil.copy2(icon, icons / "icon.png")
+        _write_tauri_icon(icon, icons / "icon.png")
     elif not (icons / "icon.png").is_file():
         raise CreatorError(
             "the aa-runner crate ships no icon.png",
             hint="reinstall app-anything-create-desktop",
         )
+
+
+def _write_tauri_icon(source: Path, dest: Path) -> None:
+    # why: tauri-bundler's macOS icns step only accepts png sizes that map to
+    # why: a density-1 IconType, and an exactly-1024 square hard-fails with
+    # why: `No matching IconType`, so every icon is normalized to 512x512
+    # why: (https://github.com/tauri-apps/tauri/blob/dev/crates/tauri-bundler/src/bundle/macos/icon.rs)
+    with Image.open(source) as opened:
+        square = _center_square(opened.convert("RGBA"))
+        resampling = Image.Resampling.LANCZOS
+        square.resize((_ICON_SIZE, _ICON_SIZE), resampling).save(dest, format="PNG")
+
+
+def _center_square(image: Image.Image) -> Image.Image:
+    width, height = image.size
+    side = min(width, height)
+    left = (width - side) // 2
+    top = (height - side) // 2
+    return image.crop((left, top, left + side, top + side))
 
 
 def _build(workspace: Path, tools: Toolchain) -> None:
@@ -204,10 +216,13 @@ def _build(workspace: Path, tools: Toolchain) -> None:
 
 def _bundles(workspace: Path) -> tuple[Path, ...]:
     release = workspace / "src-tauri" / "target" / "release" / "bundle"
-    found = tuple(sorted(path for path in release.rglob("*") if path.is_file())) if release.is_dir() else ()
+    found: list[Path] = []
+    if release.is_dir():
+        for kind in sorted(path for path in release.iterdir() if path.is_dir()):
+            found.extend(sorted(kind.iterdir()))
     if not found:
         raise CreatorError("cargo tauri build produced no bundles")
-    return found
+    return tuple(found)
 
 
 __all__ = ["INFO", "DesktopCreator"]

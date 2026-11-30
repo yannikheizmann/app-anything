@@ -60,8 +60,11 @@ def contract_environment(
     return env
 
 
-def child_environment(base: dict[str, str], additions: dict[str, str]) -> dict[str, str]:
-    return {**base, **additions}
+def child_environment(base: dict[str, str], *additions: dict[str, str]) -> dict[str, str]:
+    merged = dict(base)
+    for addition in additions:
+        merged.update(addition)
+    return merged
 
 
 __all__ = [

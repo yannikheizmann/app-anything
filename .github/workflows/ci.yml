@@ -126,6 +126,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - name: install the tauri cli
+        run: cargo install tauri-cli --locked
       - name: install tauri system dependencies
         if: runner.os == 'Linux'
         run: |

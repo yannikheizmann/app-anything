@@ -7,6 +7,7 @@ from app_anything.runtimes.provider import (
     CollectedBackend,
     LaunchSpec,
     copy_files,
+    expand_globs,
     runtime,
 )
 from app_anything.spec.manifest import Backend
@@ -31,7 +32,9 @@ class BinaryRuntime:
             if not source.is_file():
                 raise RuntimeProviderError(f"prebuilt binary {relative} for {triple} does not exist")
             binaries.append(source)
-        copied = copy_files(project.root, tuple(binaries), dest)
+        files = dict.fromkeys(expand_globs(project.root, backend.sources))
+        files.update(dict.fromkeys(binaries))
+        copied = copy_files(project.root, tuple(files), dest)
         return CollectedBackend(form="prebuilt", entry=tuple(backend.entry.argv), files=copied)
 
     def materialize(self, collected: CollectedBackend, target: Target, dest: Path) -> LaunchSpec:

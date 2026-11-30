@@ -7,16 +7,6 @@
     "frontendDist": "../resources/frontend"
   },
   "app": {
-    "windows": [
-      {
-        "title": "app-anything",
-        "width": 1200,
-        "height": 800,
-        "minWidth": 480,
-        "minHeight": 320,
-        "resizable": true
-      }
-    ],
     "security": {
       "csp": null
     }
@@ -28,7 +18,7 @@
       "icons/icon.png"
     ],
     "resources": [
-      "../resources/*"
+      "../resources/**/*"
     ]
   }
 }
