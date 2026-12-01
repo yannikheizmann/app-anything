@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "docs/**"
+      - "spec/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -26,8 +28,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # why: build-time only; the core package keeps zero runtime dependencies (AGENTS.md)
+      - name: Build site and docs
+        run: |
+          python -m pip install "markdown-it-py==4.3.0"
+          python site/build.py _site
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4

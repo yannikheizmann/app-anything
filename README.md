@@ -26,9 +26,15 @@
 <p align="center">
   <a href="https://yannikheizmann.github.io/app-anything/">Website</a> ·
   <a href="https://yannikheizmann.github.io/app-anything/trailer.html">Trailer</a> ·
-  <a href="docs/">Documentation</a> ·
+  <a href="https://yannikheizmann.github.io/app-anything/docs/">Documentation</a> ·
   <a href="demos/">Demos</a> ·
   <a href="spec/format.md">Format specification</a>
+</p>
+
+<p align="center">
+  <a href="https://yannikheizmann.github.io/app-anything/trailer.html"><img src="site/assets/trailer-poster.jpg" width="900" alt="app-anything trailer, the Excalidraw scene: at 9:15 Maya sketches an events, queue, workers, warehouse pipeline in Excalidraw, opened from a dock of five app icons. The trailer follows her Monday through Uptime Kuma, Excalidraw, Vikunja, JupyterLab and Memos."></a>
+  <br>
+  <a href="https://yannikheizmann.github.io/app-anything/trailer.html"><b>▶ Watch the trailer — plays in your browser</b></a>
 </p>
 
 ---
@@ -59,15 +65,9 @@ app-anything puts **one format** between web projects and platforms, the way
 ONNX sits between training frameworks and runtimes. Many kinds of project fan
 in, one package sits in the middle, and many creators fan out:
 
-```
- React SPA ─────┐                                                       ┌──▶ desktop  macOS · Windows · Linux
- Node API ──────┤                                                       │
- Python server ─┼─ init ─▶ manifest ─ check ─▶ pack ─▶ .aapkg ─ create ─┼──▶ web
- Go binary ─────┤                                                       │
- Static site ───┘                                                       └──▶ mobile   Android · iOS
-
-  many projects in            one format in the middle                     many apps out
-```
+<p align="center">
+  <img src="site/assets/funnel.png" width="800" alt="Diagram: five kinds of web project (React SPA, Node API, Python server, Go binary, static site) converge through init and check into one .aapkg package; create fans that package out to a desktop .app for macOS, Windows and Linux, a web app in the browser, and a mobile app for Android and iOS.">
+</p>
 
 - **The format** is a frozen, versioned manifest contract: an
   `app-anything/manifest.json`, a 1024 px icon, a declared set of
@@ -297,7 +297,8 @@ conformance cases. Details: [architecture](docs/explanation/architecture.md),
 | **Extend** | [Write a creator](docs/how-to/write-a-creator.md) · [Add a rule](docs/how-to/add-a-rule.md) · [Run the conformance suite](docs/how-to/run-the-conformance-suite.md) |
 | **Why** | [Architecture](docs/explanation/architecture.md) · [Security model](docs/explanation/security-model.md) · [Decisions (ADRs)](docs/decisions/) |
 
-The full map is in [`docs/README.md`](docs/README.md). The original research
+The full map is in [`docs/README.md`](docs/README.md), and every page is also
+rendered on the [documentation site](https://yannikheizmann.github.io/app-anything/docs/). The original research
 and implementation plan is [IMPLEMENTATION.md](IMPLEMENTATION.md).
 
 ## License
