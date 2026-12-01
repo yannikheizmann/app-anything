@@ -27,12 +27,21 @@ exits, and it writes data next to the script.
 
 ```python
 import json, os, sys, threading
+import socketserver
 from http import cookies
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 TOKEN = os.environ.get("APP_TOKEN", "")
 DATA_DIR = os.environ.get("APP_DATA_DIR", ".")
+
+class Server(ThreadingHTTPServer):
+    # bind must not wait on reverse DNS (macOS mDNSResponder can hang it)
+    def server_bind(self):
+        socketserver.TCPServer.server_bind(self)
+        host, port = self.server_address[:2]
+        self.server_name = host
+        self.server_port = port
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
@@ -72,7 +81,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     port = int(os.environ["PORT"])                # host-chosen, never yours
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server = Server(("127.0.0.1", port), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     sys.stdin.buffer.read()                       # host closes stdin to stop
     os._exit(0)

@@ -1,5 +1,6 @@
 import os
 import signal
+import socketserver
 import sys
 import threading
 from http import cookies
@@ -7,6 +8,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 TOKEN = os.environ.get("APP_TOKEN", "")
+
+
+class Server(ThreadingHTTPServer):
+    # why: the stdlib server_bind does a reverse-DNS lookup of the bound host
+    # why: and macOS mDNSResponder can hang that lookup for minutes
+    def server_bind(self) -> None:
+        socketserver.TCPServer.server_bind(self)
+        host, port = self.server_address[:2]
+        self.server_name = str(host)
+        self.server_port = int(port)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -45,11 +56,11 @@ class Handler(BaseHTTPRequestHandler):
 def main() -> None:
     signal.signal(signal.SIGTERM, lambda *_: None)
     port = int(os.environ.get("PORT", "8901"))
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server = Server(("127.0.0.1", port), Handler)
     server.serve_forever()
 
     port = int(os.environ.get("PORT", "8901"))
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server = Server(("127.0.0.1", port), Handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     sys.stdin.buffer.read()
