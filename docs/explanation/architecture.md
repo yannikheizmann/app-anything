@@ -33,11 +33,11 @@ build:  manifest → checks → package → creator → artifacts
 **Mark-and-collect registration.** Decorators attach a mark; the catalog is
 assembled by walking the builtin modules plus entry points, then frozen.
 No module-level registries, no import-order games, and tests can build a
-catalog from exactly the pieces they need (ADR-0005).
+catalog from exactly the pieces they need.
 
 **Dataclass reflection.** The manifest is described once as frozen
 dataclasses with field metadata; decoding, encoding, JSON schemas, CLI
-arguments and documentation pages are all derived from it (ADR-0004). A
+arguments and documentation pages are all derived from it. A
 field cannot exist in code and be missing from the docs — the freshness
 test would fail.
 
@@ -54,10 +54,3 @@ applicability), not branches in code. Platform knowledge lives in creators.
 Runtime knowledge lives in providers. The core knows the contract — ports,
 health, tokens, stdin EOF, sandboxes — and almost nothing else. This is why
 the same core serves a web site and a Tauri bundle without configuration.
-
-The whys behind this shape are recorded as ADRs in
-[decisions/](../decisions/); start with
-[ADR-0002](../decisions/ADR-0002-onnx-model-one-format-many-creators.md)
-for the intermediate representation and
-[ADR-0005](../decisions/ADR-0005-mark-and-collect-registration.md) for
-registration.

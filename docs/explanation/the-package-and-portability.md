@@ -27,7 +27,7 @@ A prebuilt binary per platform multiplies build matrices and quietly
 couples the package to the machine that made it. Source plus a lock file
 (`requirements.txt`, `package-lock.json`, …) is one artifact that any
 runtime provider can install *reproducibly* — the lock pins exact versions
-— on any host (ADR-0007). Prebuilt remains available for genuinely
+— on any host. Prebuilt remains available for genuinely
 compiled backends; the manifest says which form a package carries, and
 creators never assume.
 

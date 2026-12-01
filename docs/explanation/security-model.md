@@ -33,7 +33,7 @@ itself" into remote code execution. The contract exists to make all of this
 
 ## What the tool deliberately does not do
 
-Signing, distribution and update hosting are pass-through (ADR-0014): the
+Signing, distribution and update hosting are pass-through: the
 manifest records a feed the developer declares; creators forward it to the
 platform's own mechanism. The tool never generates keys, never notarizes,
 and therefore never claims trust it cannot prove. "Signed deltas" appears

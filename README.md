@@ -273,8 +273,7 @@ conformance cases. Details: [architecture](docs/explanation/architecture.md),
   Linux, but the demo apps themselves have only been built and installed on
   a Mac.
 - **Artifacts are unsigned.** Signing, notarization, store accounts and
-  update hosting are the app author's concern and out of scope
-  ([ADR-0014](docs/decisions/ADR-0014-distribution-out-of-scope.md)).
+  update hosting are the app author's concern and out of scope (ADR-0014).
 - **Mobile cannot run a process backend.** iOS and Android do not allow it;
   the mobile and web creators support `ui.static` and `backend.wasm`, not
   `backend.process`. The checker refuses rather than producing a broken app.
@@ -295,7 +294,7 @@ conformance cases. Details: [architecture](docs/explanation/architecture.md),
 | **Specification** | [Format](spec/format.md) · [Runtime contract](spec/contract.md) · [Package](spec/package.md) · [Creator protocol](spec/creator-protocol.md) · [Rules](spec/generated/rules.md) · [Capabilities](spec/generated/capabilities.md) |
 | **Reference** | [CLI](docs/reference/cli.md) · [Support matrix](docs/reference/support-matrix.md) · [Errors](docs/reference/errors.md) · [SDK](docs/reference/sdk.md) |
 | **Extend** | [Write a creator](docs/how-to/write-a-creator.md) · [Add a rule](docs/how-to/add-a-rule.md) · [Run the conformance suite](docs/how-to/run-the-conformance-suite.md) |
-| **Why** | [Architecture](docs/explanation/architecture.md) · [Security model](docs/explanation/security-model.md) · [Decisions (ADRs)](docs/decisions/) |
+| **Why** | [Architecture](docs/explanation/architecture.md) · [Security model](docs/explanation/security-model.md) |
 
 The full map is in [`docs/README.md`](docs/README.md), and every page is also
 rendered on the [documentation site](https://yannikheizmann.github.io/app-anything/docs/). The original research

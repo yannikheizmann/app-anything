@@ -29,7 +29,7 @@ Prose drifts; worse, prose is read by whoever already agrees with it. A case
 file names a misbehaving backend and pins the observable report — ports,
 HTTP, exit kinds — in JSON that both hosts can be measured against. When
 one host changes behavior, CI fails that host's suite, and the divergence
-surfaces before users see it (ADR-0009).
+surfaces before users see it.
 
 ## Why the host does the choosing
 
@@ -43,7 +43,7 @@ implement on a framework you already use.
 ## Why the desktop does not reuse the Python host
 
 The desktop creator ships to machines with no Python guarantee; its runner
-is Rust inside the Tauri shell (ADR-0011). The contract — not shared code —
+is Rust inside the Tauri shell. The contract — not shared code —
 is the compatibility guarantee. Shared code would couple every desktop
 release to the Python release train, and a *language-neutral* contract lets
 third hosts claim conformance the same way.

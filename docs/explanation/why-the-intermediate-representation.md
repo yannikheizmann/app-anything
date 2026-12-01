@@ -29,7 +29,7 @@ checksummed thing, never the developer's directory.
   reproduced without any platform toolchain. The tests gate `pack` and
   open every creator's input with the same reader.
 - **Creator independence.** New platforms are new plugins; the core and
-  the package format do not move (ADR-0010).
+  the package format do not move.
 - **Honest failure.** When a creator refuses a package, it refuses
   *declared capabilities* — a language both the developer and the tool
   share, because both read the same manifest.

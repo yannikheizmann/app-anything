@@ -22,7 +22,6 @@ GROUPS = [
     ("docs/how-to", "all-how-to", "How-to guides"),
     ("docs/explanation", "all-explanation", "Explanation"),
     ("docs/reference", "all-reference", "Reference"),
-    ("docs/decisions", "all-decisions", "Decisions"),
     ("spec", "all-spec", "Specification"),
     ("spec/generated", "all-spec-generated", "Specification, generated"),
 ]
@@ -48,6 +47,10 @@ def collect() -> tuple[list[str], list[str]]:
             if path.is_dir() or path.name.startswith("."):
                 continue
             rel = path.relative_to(ROOT).as_posix()
+            # why: decision records are development artefacts; they stay on
+            # why: GitHub and are deliberately not part of the rendered docs
+            if rel.startswith("docs/decisions/"):
+                continue
             (pages if path.suffix == ".md" else files).append(rel)
     return pages, files
 
@@ -151,7 +154,7 @@ def tree(pages: list[str], files: list[str], titles: dict[str, str]) -> str:
     here = "docs"
     parts = [
         '<section class="doctree"><h2 id="every-page">Every page</h2>',
-        "<p>The full tree, rendered from <code>docs/</code> and <code>spec/</code> on <code>main</code>.</p>",
+        "<p>Rendered from <code>docs/</code> and <code>spec/</code> on <code>main</code>.</p>",
     ]
     for prefix, anchor, label in GROUPS:
         members = [src for src in pages + files if posixpath.dirname(src) == prefix]

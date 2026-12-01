@@ -32,7 +32,7 @@ class DenoDetector:
 Rules of thumb from the builtin detectors:
 
 - Return `None` on any doubt — detection only proposes, the developer
-  confirms, and the compiler never guesses (ADR-0012).
+  confirms, and the compiler never guesses.
 - Propose only what the files justify; `package.json` dependencies name
   the framework, the entry script names the command.
 - A backend proposal must include `requires: ["backend.process"]` and
