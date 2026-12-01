@@ -1,0 +1,12 @@
+name: debug-macos
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: false
+      - run: uv sync
+      - run: uv run python .github/scripts/debug_probe.py
