@@ -9,7 +9,7 @@ import pytest
 from app_anything.builtin import build_catalog
 from app_anything.host.probe import ProbeResult, probe_backend
 from app_anything.host.process import launcher_for
-from app_anything.kernel.events import CollectingSink
+from app_anything.kernel.events import BackendFailed, BackendSpawned, CollectingSink, HealthPolled
 from app_anything.kernel.ports import real_ports
 from app_anything.project.loader import load
 
@@ -60,7 +60,22 @@ def _merged_expectations(case: dict[str, Any]) -> dict[str, Any]:
     return expect
 
 
-def _assert_expectation(result: ProbeResult, expect: dict[str, Any]) -> None:
+def _diagnostics(sink: CollectingSink, result: ProbeResult) -> str:
+    # why: without the poll errors and the backend's own output, a failed
+    # why: conformance case on a CI image is undiagnosable
+    spawned = sink.of_type(BackendSpawned)
+    argv = " ".join(spawned[0].argv) if spawned else "?"
+    polls = sink.of_type(HealthPolled)
+    poll_line = "; ".join(f"#{poll.attempt}:{poll.status or poll.error}" for poll in polls[-3:])
+    failures = sink.of_type(BackendFailed)
+    tails = " | ".join(" ".join(failed.tail[-3:]) for failed in failures)
+    return (
+        f"argv[{argv}] polls[{poll_line}] backend[{tails}] "
+        f"started={result.started} start_seconds={result.start_seconds} error={result.error!r}"
+    )
+
+
+def _assert_expectation(result: ProbeResult, expect: dict[str, Any], context: str = "") -> None:
     by_name = {
         "started": result.started,
         "ready": result.ready,
@@ -76,11 +91,16 @@ def _assert_expectation(result: ProbeResult, expect: dict[str, Any]) -> None:
     }
     for key, value in expect.items():
         if key.endswith("_min"):
-            assert by_name[key[:-4]] >= value, f"{key[:-4]} = {by_name[key[:-4]]!r} < {value}"
+            assert by_name[key[:-4]] >= value, f"{key[:-4]} = {by_name[key[:-4]]!r} < {value}; {context}"
         elif key.endswith("_max"):
-            assert by_name[key[:-4]] <= value, f"{key[:-4]} = {by_name[key[:-4]]!r} > {value}"
+            assert by_name[key[:-4]] <= value, f"{key[:-4]} = {by_name[key[:-4]]!r} > {value}; {context}"
+        elif isinstance(value, list):
+            # why: some semantics legitimately differ between conforming hosts
+            # why: on an OS (windows has no signals), so a case may accept a
+            # why: set of outcomes
+            assert by_name[key] in value, f"{key} = {by_name[key]!r}, expected one of {value!r}; {context}"
         else:
-            assert by_name[key] == value, f"{key} = {by_name[key]!r}, expected {value!r}"
+            assert by_name[key] == value, f"{key} = {by_name[key]!r}, expected {value!r}; {context}"
 
 
 @pytest.mark.dynamic
@@ -90,8 +110,9 @@ def test_host_passes_every_conformance_case(case_path: Path, tmp_path: Path) -> 
     assert case["schema"] == "app-anything/conformance-case@1", f"{case_path.name}: unknown schema"
     root = _build_case(case, tmp_path)
     catalog = build_catalog(plugins=False)
-    result = probe_backend(load(root, catalog), catalog, real_ports(launcher_for(sys.platform)), CollectingSink())
-    _assert_expectation(result, _merged_expectations(case))
+    sink = CollectingSink()
+    result = probe_backend(load(root, catalog), catalog, real_ports(launcher_for(sys.platform)), sink)
+    _assert_expectation(result, _merged_expectations(case), _diagnostics(sink, result))
 
 
 def test_every_case_file_has_a_backend_script() -> None:

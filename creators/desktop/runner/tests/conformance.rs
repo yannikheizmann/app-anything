@@ -126,6 +126,16 @@ fn assert_expectation(case: &Case, result: &serde_json::Value) {
                 case.name,
                 result[key]
             );
+        } else if let Some(accepted) = expected.as_array() {
+            // why: some semantics legitimately differ between conforming hosts
+            // on an OS (windows has no signals), so a case may accept a set
+            // of outcomes
+            assert!(
+                accepted.contains(&result[key]),
+                "{}: {key} = {}, expected one of {expected}",
+                case.name,
+                result[key]
+            );
         } else {
             assert_eq!(
                 &result[key], expected,

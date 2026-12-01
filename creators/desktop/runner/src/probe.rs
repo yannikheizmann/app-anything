@@ -199,7 +199,6 @@ fn probe(case: &Value, project: &Path) -> Value {
         std::thread::sleep(Duration::from_millis(200));
     };
     if !exited {
-        stop_kind = "terminated";
         tree::terminate_tree(pid);
         let deadline = Instant::now() + Duration::from_secs_f64(stop_timeout);
         let terminated = loop {
@@ -214,6 +213,11 @@ fn probe(case: &Value, project: &Path) -> Value {
         if !terminated {
             tree::kill_tree(pid);
             stop_kind = "killed";
+        } else {
+            // why: clean means no hard kill was needed; rule AA205 accepts a
+            // why: backend that leaves on stdin EOF or SIGTERM, so the
+            // why: intermediate terminate label collapses into clean
+            stop_kind = "clean";
         }
     }
     let _ = child.wait();

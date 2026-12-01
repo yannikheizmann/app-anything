@@ -69,7 +69,9 @@ def copy_files(root: Path, files: tuple[Path, ...], dest: Path) -> tuple[str, ..
         target = dest / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(path, target)
-        copied.append(str(relative))
+        # why: the package format is platform-independent, so recorded paths
+        # why: are always posix
+        copied.append(relative.as_posix())
     return tuple(copied)  # type: ignore[return-value]
 
 

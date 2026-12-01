@@ -17,6 +17,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
         with:
+          # why: the generated reference docs are the canonical output of one
+          # why: python version; the tests matrix covers the supported range
+          python-version: "3.13"
           enable-cache: true
       - run: uv sync
       - run: uv run ruff format --check src tests creators

@@ -91,7 +91,10 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-_OPENER = urllib.request.build_opener(_NoRedirect)
+# why: health and handshake polls only ever target loopback; a system or
+# why: environment proxy (macos runner images consult the system scope via
+# why: _scproxy) would intercept them and every probe would fail
+_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect)
 
 
 class UrllibHttpProbe:

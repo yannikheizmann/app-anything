@@ -1,9 +1,11 @@
+import sys
 from pathlib import Path
 
 import pytest
 
 from app_anything.checks.report import Report
 from app_anything.checks.rule import PhaseSelection, Status
+from app_anything.host.health import local_addresses
 from app_anything.kernel.catalog import Catalog
 from app_anything.kernel.ports import Ports
 from app_anything.spec.targets import parse_target
@@ -91,6 +93,16 @@ def test_static_pass_fixture_passes(rule: str, catalog: Catalog, ports: Ports, t
 def test_dynamic_fail_fixture_triggers_exactly_the_rule(
     rule: str, catalog: Catalog, ports: Ports, tmp_path: Path
 ) -> None:
+    # why: two violations are structurally unobservable on windows — the
+    # why: browser shim cannot exec and job objects guarantee orphans die
+    # why: with the backend — so their fail fixtures cannot fire there
+    if sys.platform == "win32" and rule in {"AA204", "AA206"}:
+        pytest.skip("the violation cannot be observed on windows")
+    # why: the loopback-leak rule measures through a non-loopback interface;
+    # why: without one the rule honestly notes "not measured" and its fail
+    # why: fixture cannot fire
+    if rule == "AA203" and not local_addresses():
+        pytest.skip("no non-loopback interface to measure through")
     root = copy_fixture(rule, "fail", tmp_path)
     report = run_check(root, catalog, ports, **_options(rule, PhaseSelection.ALL))
     _assert_triggered(rule, report)

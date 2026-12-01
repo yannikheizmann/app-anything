@@ -18,10 +18,5 @@
     "health_status": 200,
     "stop_kind": "killed",
     "survivors": 0
-  },
-  "expect_by_os": {
-    "windows": {
-      "stop_kind": "clean"
-    }
   }
 }

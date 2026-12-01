@@ -31,7 +31,9 @@ def _description(member: object) -> str:
         # why: python 3.13 renders pathlib types as pathlib._local.Path in
         # why: synthesized dataclass docstrings, which would make the generated
         # why: page version-dependent
-        return document.splitlines()[0].replace("pathlib._local.", "pathlib.")
+        first = document.splitlines()[0].replace("pathlib._local.", "pathlib.")
+        # why: python 3.14 dropped the "PEP 604" from the union type docstring
+        return first.replace("Represent a union type", "Represent a PEP 604 union type")
     if member is None:
         return "missing re-export"
     if inspect.isclass(member):

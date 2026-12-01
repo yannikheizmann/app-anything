@@ -1,9 +1,13 @@
 from dataclasses import dataclass
+from typing import TypeVar
 
 
 @dataclass(frozen=True, slots=True)
 class Event:
     pass
+
+
+_E = TypeVar("_E", bound=Event)
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,7 +96,7 @@ class CollectingSink(EventSink):
     def emit(self, event: Event) -> None:
         self.events.append(event)
 
-    def of_type(self, cls: type[Event]) -> tuple[Event, ...]:
+    def of_type(self, cls: type[_E]) -> tuple[_E, ...]:
         return tuple(event for event in self.events if isinstance(event, cls))
 
 
