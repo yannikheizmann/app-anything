@@ -193,6 +193,7 @@ def page(title: str, body: str, sidebar: str, src: str, here: str) -> str:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="_iFYA-hwaVcg2gfrTExQ4PJ3Ib7UqwWA1s3osXHpQj8">
   <title>{html.escape(title)} · app-anything docs</title>
   <meta name="description" content="{html.escape(title)} in the app-anything documentation: turn any web app into an app — one format, conformance rules, and creators for desktop, web and mobile.">
   <meta name="theme-color" content="#FFFFFF">
