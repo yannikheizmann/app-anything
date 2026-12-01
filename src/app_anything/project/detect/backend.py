@@ -55,7 +55,9 @@ def _flask_entry(root: Path) -> str:
     app_py = root / "app.py"
     if app_py.is_file():
         text = app_py.read_text(encoding="utf-8", errors="replace")
-        if "__main__" in text and ".run(" in text:
+        # why: both conformant shapes go through the main block: app.run(...)
+        # why: and a werkzeug server started with serve_forever()
+        if "__main__" in text and (".run(" in text or "serve_forever(" in text):
             return "python app.py"
     return "python -m flask --app app run --host=127.0.0.1"
 

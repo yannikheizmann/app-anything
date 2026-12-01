@@ -27,4 +27,17 @@ def index():
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=int(os.environ.get("PORT", "5000")))
+    import socketserver
+
+    from werkzeug.serving import ThreadedWSGIServer
+
+    class Server(ThreadedWSGIServer):
+        # why: HTTPServer.server_bind resolves the bound host via reverse DNS
+        # why: and macOS mDNSResponder can hang that lookup for minutes
+        def server_bind(self) -> None:
+            socketserver.TCPServer.server_bind(self)
+            host, port = self.server_address[:2]
+            self.server_name = str(host)
+            self.server_port = int(port)
+
+    Server("127.0.0.1", int(os.environ.get("PORT", "5000")), app).serve_forever()

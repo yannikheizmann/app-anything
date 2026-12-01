@@ -155,6 +155,23 @@ class TestFlaskDetector(_DetectorSuite):
         _write(tmp_path, "package.json", json.dumps({"name": "x", "version": "1.0.0", "dependencies": {"flask": "^3"}}))
         return tmp_path
 
+    def test_entry_prefers_a_main_block_that_honors_port(self, tmp_path: Path) -> None:
+        self.positive_root(tmp_path)
+        _write(
+            tmp_path,
+            "app.py",
+            'if __name__ == "__main__":\n    Server("127.0.0.1", int(os.environ["PORT"]), app).serve_forever()\n',
+        )
+        proposal = self.make_detector().detect(tmp_path)
+        assert proposal is not None
+        assert proposal.values["backend.entry"] == "python app.py"
+
+    def test_entry_falls_back_to_the_cli_without_such_a_main(self, tmp_path: Path) -> None:
+        self.positive_root(tmp_path)
+        proposal = self.make_detector().detect(tmp_path)
+        assert proposal is not None
+        assert proposal.values["backend.entry"] == "python -m flask --app app run --host=127.0.0.1"
+
 
 class TestPythonHttpDetector(_DetectorSuite):
     identifier = "python-http"

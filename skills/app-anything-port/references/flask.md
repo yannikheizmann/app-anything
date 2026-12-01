@@ -22,9 +22,10 @@ if __name__ == "__main__":
 Keep Flask; change only the parts the contract cares about.
 
 ```python
-import os, sys, threading
+import os, sys, threading, socketserver
 from http import cookies
 from flask import Flask, jsonify, request, redirect, make_response
+from werkzeug.serving import ThreadedWSGIServer
 
 TOKEN = os.environ.get("APP_TOKEN", "")
 
@@ -51,10 +52,17 @@ def notes():
 
 def main():
     port = int(os.environ["PORT"])
-    threading.Thread(
-        target=lambda: app.run(host="127.0.0.1", port=port, use_reloader=False),
-        daemon=True,
-    ).start()
+
+    class Server(ThreadedWSGIServer):
+        # skip HTTPServer's reverse-DNS lookup at bind (macOS can hang it)
+        def server_bind(self):
+            socketserver.TCPServer.server_bind(self)
+            host, p = self.server_address[:2]
+            self.server_name = host
+            self.server_port = p
+
+    server = Server("127.0.0.1", port, app)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
     sys.stdin.buffer.read()
     os._exit(0)
 
@@ -63,7 +71,10 @@ main()
 
 Notes:
 
-- `app.run` inside a thread with `use_reloader=False`; the process exits on
+- `ThreadedWSGIServer` with a `server_bind` override: the inherited
+  `HTTPServer.server_bind` does a reverse-DNS lookup of the bound host, and an
+  unresponsive mDNSResponder (macOS) can hang that for minutes. Skip it.
+- The server runs in a thread without the reloader; the process exits on
   stdin EOF (AA205), not via KeyboardInterrupt.
 - The lock file matters: `requirements.txt` must pin Flask
   (`pip freeze > requirements.txt`), and the manifest declares it as `lock`
