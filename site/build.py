@@ -14,6 +14,7 @@ from markdown_it import MarkdownIt
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 GITHUB = "https://github.com/yannikheizmann/app-anything"
+BASE = "https://yannikheizmann.github.io/app-anything"
 SKIP_FROM_SITE = {"build.py", "__pycache__"}
 SPRITE = re.search(r'<svg class="sprite".*?</svg>', (SITE / "index.html").read_text(encoding="utf-8"), re.S)[0]
 
@@ -193,7 +194,15 @@ def page(title: str, body: str, sidebar: str, src: str, here: str) -> str:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{html.escape(title)} · app-anything docs</title>
+  <meta name="description" content="{html.escape(title)} in the app-anything documentation: turn any web app into an app — one format, conformance rules, and creators for desktop, web and mobile.">
   <meta name="theme-color" content="#FFFFFF">
+  <meta property="og:title" content="{html.escape(title)} · app-anything docs">
+  <meta property="og:description" content="Turn any web app into an app: one versioned app format, a conformance rule catalogue, and creators for desktop, web and mobile.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="{BASE}/assets/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="{favicon}" type="image/svg+xml">
   <link rel="stylesheet" href="{styles}">
   <link rel="stylesheet" href="{docs_css}">
@@ -251,6 +260,18 @@ def build(out: Path) -> None:
         shutil.copyfile(ROOT / src, target)
 
     others = ungrouped(pages + files)
+
+    urls = [BASE + "/", BASE + "/trailer.html"] + [f"{BASE}/{out_path(src)}" for src in pages]
+    entries = "".join(f"  <url><loc>{url}</loc></url>\n" for url in sorted(urls))
+    (out / "sitemap.xml").write_text(
+        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{entries}</urlset>\n',
+        encoding="utf-8",
+    )
+    (out / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n",
+        encoding="utf-8",
+    )
+
     print(f"rendered {len(pages)} markdown pages, copied {len(files)} raw files into {out}")
     for src in pages + files:
         print(f"  {src} -> {out_path(src)}")
