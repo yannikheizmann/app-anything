@@ -38,6 +38,11 @@ class DrainedProcessHandle(ProcessHandle):
                 sink.extend(chunk)
 
     def output(self) -> tuple[bytes, bytes]:
+        # why: the process has exited, but the drain threads may still be
+        # why: copying the last chunks out of the pipes; reading without
+        # why: waiting loses the tail and races the stdout rules (AA207)
+        for thread in self._threads:
+            thread.join(5.0)
         with self._lock:
             return bytes(self._stdout), bytes(self._stderr)
 
