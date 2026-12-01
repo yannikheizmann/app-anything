@@ -8,5 +8,6 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: false
+          python-version: "3.13"
       - run: uv sync
       - run: uv run python .github/scripts/debug_probe.py
