@@ -178,10 +178,11 @@ jobs:
       - run: uv sync
       - name: use a short temp dir (msvc linker paths hit MAX_PATH under the pytest tree)
         if: runner.os == 'Windows'
+        shell: bash
         run: |
-          mkdir -p C:\aa
-          echo "TEMP=C:\aa" >> "$GITHUB_ENV"
-          echo "TMP=C:\aa" >> "$GITHUB_ENV"
+          mkdir -p /c/aa
+          echo "TEMP=C:\\aa" >> "$GITHUB_ENV"
+          echo "TMP=C:\\aa" >> "$GITHUB_ENV"
       - name: desktop creator through the conformance samples
         run: uv run pytest tests/conformance/test_creators.py --aa-creator=desktop --aa-target=${{ matrix.target }}
 

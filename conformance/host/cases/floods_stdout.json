@@ -9,7 +9,7 @@
     ],
     "lock": "requirements.txt",
     "health": "/healthz",
-    "start_timeout": 2.0,
+    "start_timeout": 8.0,
     "stop_timeout": 3.0
   },
   "expect": {
