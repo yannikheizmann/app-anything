@@ -86,5 +86,5 @@ That keeps everyone's obligations where they belong:
 - The per-recipe `NOTICE.md` records the pinned release, the upstream license,
   and exactly which files are ours.
 
-The generated demo icons are our own artwork (a colored badge with a letter);
-upstream logos are trademarks of their projects and are not used here.
+The demo icons are our own artwork, drawn by `demos/icon.py` in the style of the app-anything
+mark; upstream logos are trademarks of their projects and are not used here.

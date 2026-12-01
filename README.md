@@ -56,10 +56,17 @@ A web app borrows two things it never has to think about: the user's browser
 and the developer's server. An installable app has to bring both itself, plus
 a supervised backend process, a data directory, an icon, and a clean exit.
 app-anything puts **one format** between web projects and platforms, the way
-ONNX sits between training frameworks and runtimes:
+ONNX sits between training frameworks and runtimes. Many kinds of project fan
+in, one package sits in the middle, and many creators fan out:
 
 ```
-web project ──init──▶ app-anything/manifest.json ──check──▶ ──pack──▶ .aapkg ──create──▶ desktop · web · mobile
+ React SPA ─────┐                                                       ┌──▶ desktop  macOS · Windows · Linux
+ Node API ──────┤                                                       │
+ Python server ─┼─ init ─▶ manifest ─ check ─▶ pack ─▶ .aapkg ─ create ─┼──▶ web
+ Go binary ─────┤                                                       │
+ Static site ───┘                                                       └──▶ mobile   Android · iOS
+
+  many projects in            one format in the middle                     many apps out
 ```
 
 - **The format** is a frozen, versioned manifest contract: an
@@ -126,9 +133,83 @@ $ uv run app-anything create dist/dev.maya.notes-0.1.0.aapkg desktop macos
 
 The ten-minute [tutorial](docs/tutorials/port-your-first-app.md) walks the
 whole loop, `init → check → probe → check --target → pack → create`, and is
-executed by the test suite so it cannot silently rot. For agents there is a
-porting [skill](skills/app-anything-port/SKILL.md) and an MCP server
-(`app-anything-mcp`) generated from the same typed operations as the CLI.
+executed by the test suite so it cannot silently rot.
+
+## For agents
+
+Everything above is built to be driven by a coding agent as much as by a
+person. The repository ships two entry points, and the rule catalogue gives
+the agent a way to prove its work.
+
+**The porting skill.** [`skills/app-anything-port/SKILL.md`](skills/app-anything-port/SKILL.md)
+is an installable agent skill: copy the `skills/app-anything-port/` folder into
+your agent's skills directory. It walks the agent through the loop (`init`,
+`check --format json`, fix one rule at a time, `probe`, `check --target`,
+`pack`, `create`), tells it to read each rule's rationale and fix with
+`app-anything explain <rule-id>` instead of guessing, and lists when to stop
+and ask a human: the app's identity, signing and update feeds, a target the
+declared capabilities rule out, and deleting anything `init` did not create.
+Per-stack recipes in [`references/`](skills/app-anything-port/references/)
+cover Python `http.server`, Flask, Express and Vite static builds, each
+mirroring an example project the test suite checks.
+
+**The MCP server.** `app-anything-mcp` is a stdio MCP server, standard library
+only like the rest of the core. Its tools are generated from the same typed
+operations as the CLI, so the two cannot drift: `init`, `check`, `probe`,
+`pack`, `create`, `explain`, `describe`, `doctor` and `upgrade` (`dev` and
+`docs` stay CLI-only). Tool results use the same `app-anything/result@1`
+JSON envelope as the CLI's `--format json` output. Point an MCP client at it,
+for example:
+
+```json
+{
+  "mcpServers": {
+    "app-anything": {
+      "command": "uv",
+      "args": ["run", "--directory", "/path/to/app-anything", "app-anything-mcp"]
+    }
+  }
+}
+```
+
+**Verifiable results.** `check --format json` reports every rule by ID with a
+`pass`, `fail` or `skipped` status, a severity, and for failures the message
+and the fix; the command exits non-zero when an error-level rule fails. An
+agent can therefore port an app and *show* that it conforms, instead of
+claiming it. Excerpt for the notes example above:
+
+```console
+$ uv run app-anything check --format json --target web .
+```
+```json
+{
+  "schema": "app-anything/result@1",
+  "operation": "check",
+  "ok": false,
+  "result": {
+    "summary": { "pass": 26, "fail": 1, "skipped": 0, "internal": 0 },
+    "results": [
+      …,
+      {
+        "id": "AA601",
+        "status": "fail",
+        "severity": "error",
+        "title": "A creator can build the requested target with every required capability",
+        "findings": [
+          {
+            "message": "web cannot build web: missing backend.process",
+            "fix": "Drop the unsupported capability, or install a creator that offers it for this target."
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+The operations behind both surfaces are listed in
+[docs/reference/operations.md](docs/reference/operations.md); every rule is in
+the generated [rule catalogue](spec/generated/rules.md).
 
 ## Maya's Monday
 
@@ -158,7 +239,9 @@ end: its backend answered `/healthz` inside the bundle, and quitting the app
 left zero surviving processes.
 
 The recipes distribute **only files we wrote**: the manifest, a `NOTICE.md`,
-a small wrapper script where needed, and an icon we generated ourselves.
+a small wrapper script where needed, and an icon we drew ourselves. The five
+icons are one family in the style of the app-anything mark, drawn by
+[`demos/icon.py`](demos/icon.py); they are not the projects' logos.
 No upstream code, binaries or artwork is in this repository; `prepare.sh`
 fetches each project at its exact pinned release. Read the
 [licensing model](demos/README.md#licensing-model--read-this) before
@@ -208,6 +291,7 @@ conformance cases. Details: [architecture](docs/explanation/architecture.md),
 | | |
 |---|---|
 | **Start** | [Port your first app](docs/tutorials/port-your-first-app.md) · [Web and desktop from one package](docs/tutorials/web-and-desktop-from-one-package.md) |
+| **Agents** | [Porting skill](skills/app-anything-port/SKILL.md) · [Operations (CLI and MCP)](docs/reference/operations.md) |
 | **Specification** | [Format](spec/format.md) · [Runtime contract](spec/contract.md) · [Package](spec/package.md) · [Creator protocol](spec/creator-protocol.md) · [Rules](spec/generated/rules.md) · [Capabilities](spec/generated/capabilities.md) |
 | **Reference** | [CLI](docs/reference/cli.md) · [Support matrix](docs/reference/support-matrix.md) · [Errors](docs/reference/errors.md) · [SDK](docs/reference/sdk.md) |
 | **Extend** | [Write a creator](docs/how-to/write-a-creator.md) · [Add a rule](docs/how-to/add-a-rule.md) · [Run the conformance suite](docs/how-to/run-the-conformance-suite.md) |

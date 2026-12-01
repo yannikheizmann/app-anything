@@ -12,6 +12,17 @@ normative format itself lives in [`spec/`](../spec/).
   one `.aapkg`, two creators.
 - [Demos](../demos/README.md): five upstream apps shipped as macOS `.app`
   bundles, and Maya's Monday.
+- [Honest limits](../README.md#honest-limits): what version 0.1.0 does not
+  do yet, and what it never will.
+
+## For agents
+
+- [Porting skill](../skills/app-anything-port/SKILL.md): an installable
+  agent skill that walks the porting loop and says when to ask a human.
+- [Operations](reference/operations.md): the typed operations behind both
+  the CLI and the `app-anything-mcp` server.
+- [Rules](../spec/generated/rules.md): every rule ID that
+  `check --format json` reports as pass or fail.
 
 ## Specification
 
