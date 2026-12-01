@@ -202,6 +202,11 @@ fn probe(case: &Value, project: &Path) -> Value {
         tree::terminate_tree(pid);
         let deadline = Instant::now() + Duration::from_secs_f64(stop_timeout);
         let terminated = loop {
+            if let Ok(Some(_)) = child.try_wait() {
+                break true;
+            }
+            // why: a child that just exited is a zombie until reaped, and a
+            // why: signal-0 probe says it is alive, so reap first
             if !tree::alive(pid) {
                 break true;
             }

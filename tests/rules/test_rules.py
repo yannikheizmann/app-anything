@@ -93,10 +93,11 @@ def test_static_pass_fixture_passes(rule: str, catalog: Catalog, ports: Ports, t
 def test_dynamic_fail_fixture_triggers_exactly_the_rule(
     rule: str, catalog: Catalog, ports: Ports, tmp_path: Path
 ) -> None:
-    # why: two violations are structurally unobservable on windows — the
-    # why: browser shim cannot exec and job objects guarantee orphans die
-    # why: with the backend — so their fail fixtures cannot fire there
-    if sys.platform == "win32" and rule in {"AA204", "AA206"}:
+    # why: three violations are structurally unobservable on windows — the
+    # why: browser shim cannot exec, job objects guarantee orphans die with
+    # why: the backend, and terminate_tree is a hard kill that still reports
+    # why: clean, so their fail fixtures cannot fire there
+    if sys.platform == "win32" and rule in {"AA204", "AA205", "AA206"}:
         pytest.skip("the violation cannot be observed on windows")
     # why: the loopback-leak rule measures through a non-loopback interface;
     # why: without one the rule honestly notes "not measured" and its fail

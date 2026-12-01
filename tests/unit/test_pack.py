@@ -1,5 +1,6 @@
 import json
 import shutil
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -77,4 +78,6 @@ def test_binary_runtime_collect_includes_sources(tmp_path: Path, catalog: Catalo
     assert "aa-run.sh" in collected.files
     assert (dest / "bin" / "tool").is_file()
     assert (dest / "aa-run.sh").is_file()
-    assert (dest / "aa-run.sh").stat().st_mode & 0o111, "the wrapper must stay executable in the package"
+    # why: only posix filesystems carry the executable bit the wrapper needs
+    if sys.platform != "win32":
+        assert (dest / "aa-run.sh").stat().st_mode & 0o111, "the wrapper must stay executable in the package"

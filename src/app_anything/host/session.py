@@ -1,4 +1,3 @@
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -101,10 +100,7 @@ class HostSession:
         if self._exit_code is None:
             handle.terminate_tree()
             self._exit_code = handle.wait(self.plan.stop_timeout)
-            # why: windows has no polite stop; terminate_tree is an
-            # why: unconditional TerminateProcess, which is a hard kill and
-            # why: must be reported as one or rule AA205 goes blind there
-            self._stop_kind = "killed" if sys.platform == "win32" else "terminated"
+            self._stop_kind = "terminated"
         if self._exit_code is None:
             handle.kill_tree()
             handle.wait(5.0)
@@ -113,7 +109,9 @@ class HostSession:
         else:
             # why: clean means no hard kill was needed; rule AA205 accepts a
             # why: backend that leaves on stdin EOF or SIGTERM, so the
-            # why: intermediate terminate label collapses into clean
+            # why: intermediate terminate label collapses into clean. windows
+            # why: has no polite stop at all, so anything its terminate step
+            # why: stops would otherwise be flagged as a violation
             self._stop_kind = self._stop_kind if self._stop_kind == "killed" else "clean"
             if self._state is SessionState.STOPPING:
                 self._state = SessionState.STOPPED

@@ -30,7 +30,11 @@ def poll_health(
     while clock.monotonic() < deadline:
         attempt += 1
         try:
-            response = http.get(url, timeout=min(interval, 2.0))
+            # why: a freshly spawned backend on a loaded machine (a shared CI
+            # why: runner) can take hundreds of milliseconds to accept and
+            # why: answer; the window deadline, not the attempt timeout, is
+            # why: the real start budget
+            response = http.get(url, timeout=max(interval, 2.0))
         except (ConnectionError, OSError) as error:
             events.emit(HealthPolled(attempt, None, str(error)))
             clock.sleep(interval)
