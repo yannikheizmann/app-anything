@@ -41,7 +41,25 @@ def free_port() -> int:
         return int(sock.getsockname()[1])
 
 
-def probe(label: str, budget: float = 15.0) -> None:
+def sample_process(pid: int) -> None:
+    log(f"  sampling pid {pid} for 3s (where is it frozen?)")
+    report = Path(tempfile.mkdtemp(prefix="aa-sample-")) / "sample.txt"
+    try:
+        out = subprocess.run(
+            ["sample", str(pid), "3", "-file", str(report)],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        log(f"  sample exit: {out.returncode} {(out.stdout + out.stderr).strip()[:200]!r}")
+        if report.is_file():
+            for line in report.read_text(errors="replace").splitlines()[:45]:
+                log(f"    {line}")
+    except Exception as error:  # noqa: BLE001 - diagnostics must not die
+        log(f"  sample failed: {error}")
+
+
+def probe(label: str, interpreter: str, budget: float = 15.0) -> None:
     log(f"--- probe: {label} ---")
     work = Path(tempfile.mkdtemp(prefix="aa-probe-"))
     port = free_port()
@@ -52,7 +70,7 @@ def probe(label: str, budget: float = 15.0) -> None:
     env["APP_TOKEN"] = "debug-token"
     (work / "data").mkdir()
     proc = subprocess.Popen(  # noqa: S603 - fixed argv, diagnostic tool
-        [sys.executable, str(BACKEND)],
+        [interpreter, str(BACKEND)],
         cwd=work,
         env=env,
         stdin=subprocess.PIPE,
@@ -77,6 +95,8 @@ def probe(label: str, budget: float = 15.0) -> None:
             time.sleep(0.1)
     if connected_at is None:
         log(f"  connect NEVER succeeded in {budget}s; attempt kinds: {kinds}")
+        log(f"  ps state: {_ps_state(proc.pid)}")
+        sample_process(proc.pid)
     else:
         log(f"  connected after {connected_at:.2f}s; earlier attempt kinds: {kinds}")
         t0 = time.monotonic()
@@ -101,9 +121,26 @@ def probe(label: str, budget: float = 15.0) -> None:
     shutil.rmtree(work, ignore_errors=True)
 
 
+def _ps_state(pid: int) -> str:
+    try:
+        out = subprocess.run(
+            ["ps", "-o", "state,pcpu,cputime", "-p", str(pid)],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        return " ".join(out.stdout.split("\n")[-1].split()) or "?"
+    except Exception as error:  # noqa: BLE001 - diagnostics must not die
+        return f"ps failed: {error}"
+
+
 def main() -> None:
     log(f"python: {sys.version}")
     log(f"interpreter: {sys.executable} -> {os.path.realpath(sys.executable)}")
+    for candidate in ("/usr/bin/python3", "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13"):
+        if Path(candidate).is_file():
+            out = subprocess.run([candidate, "--version"], capture_output=True, text=True, timeout=10)
+            log(f"available: {candidate} ({out.stdout.strip()}{out.stderr.strip()})")
 
     log("=== phase 0: firewall and pf state ===")
     sh(["sudo", "/usr/libexec/ApplicationFirewall/socketfilterfw", "--getglobalstate"])
@@ -111,28 +148,32 @@ def main() -> None:
     sh(["sudo", "/usr/libexec/ApplicationFirewall/socketfilterfw", "--getstealthmode"])
     sh(["sudo", "pfctl", "-s", "info"])
 
-    probe("baseline, untouched runner")
+    probe("the interpreter the tests legs use", sys.executable)
+    probe("/usr/bin/python3, the one the rust probe spawns", "/usr/bin/python3")
+
+    log("=== a uv-managed standalone python, if one exists ===")
+    try:
+        find = subprocess.run(
+            ["uv", "python", "find", "3.12"],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        managed = find.stdout.strip()
+        log(f"uv python find 3.12: {managed!r} {find.stderr.strip()[:200]!r}")
+        if managed and Path(managed).is_file():
+            probe("uv-managed python 3.12", managed)
+    except Exception as error:  # noqa: BLE001 - diagnostics must not die
+        log(f"uv python find failed: {error}")
 
     log("=== lever 1: disable the application firewall ===")
     sh(["sudo", "/usr/libexec/ApplicationFirewall/socketfilterfw", "--setglobalstate", "off"])
     sh(["sudo", "/usr/libexec/ApplicationFirewall/socketfilterfw", "--getglobalstate"])
-    probe("after --setglobalstate off")
-
-    log("=== lever 2: allowlist the interpreter binaries ===")
-    for target in {sys.executable, os.path.realpath(sys.executable), "/usr/bin/python3"}:
-        sh(["sudo", "/usr/libexec/ApplicationFirewall/socketfilterfw", "--add", target])
-        sh(["sudo", "/usr/libexec/ApplicationFirewall/socketfilterfw", "--unblockapp", target])
-    sh(["sudo", "/usr/libexec/ApplicationFirewall/socketfilterfw", "--listapps"])
-    probe("after allowlisting interpreters")
-
-    log("=== lever 3: stealth and block-all off ===")
-    sh(["sudo", "/usr/libexec/ApplicationFirewall/socketfilterfw", "--setstealthmode", "off"])
-    sh(["sudo", "/usr/libexec/ApplicationFirewall/socketfilterfw", "--setblockall", "off"])
-    probe("after stealth/blockall off")
+    probe("after --setglobalstate off", sys.executable)
 
     log("=== lever 4: disable the packet filter ===")
     sh(["sudo", "pfctl", "-d"])
-    probe("after pfctl -d")
+    probe("after pfctl -d", sys.executable)
 
     log("=== done ===")
 
