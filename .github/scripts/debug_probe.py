@@ -127,7 +127,8 @@ def run_variant(name: str, sandbox: bool, new_session: bool, work_root: Path) ->
     work = work_root / name.replace(" ", "-")
     work.mkdir(parents=True)
     shutil.copy(BACKEND, work / "well_behaved.py")
-    shutil.copy(REQUIREMENTS, work / "requirements.txt")
+    if REQUIREMENTS.is_file():
+        shutil.copy(REQUIREMENTS, work / "requirements.txt")
     spawn_time = time.monotonic()
     proc, port = spawn(work, sandbox, new_session)
     try:
