@@ -2,6 +2,7 @@ from collections.abc import Iterator
 
 from app_anything.checks.engine import CheckContext
 from app_anything.checks.rule import Finding, Phase, RuleMeta, Severity, rule
+from app_anything.kernel.errors import DecodeError
 from app_anything.spec.capabilities import is_vendor, set_for
 from app_anything.spec.manifest import Manifest
 from app_anything.spec.reflect.decode import decode
@@ -24,7 +25,11 @@ from app_anything.spec.versions import SUPPORTED_FORMATS, is_supported
 )
 def manifest_round_trips(ctx: CheckContext) -> Iterator[Finding]:
     manifest = ctx.manifest
-    decoded = decode(Manifest, encode(manifest))
+    try:
+        decoded = decode(Manifest, encode(manifest))
+    except (DecodeError, TypeError, ValueError) as error:
+        yield ctx.fail(None, f"manifest value is not representable in the format: {error}")
+        return
     if decoded != manifest:
         yield ctx.fail(None, "encoding and decoding the manifest changes its content")
 

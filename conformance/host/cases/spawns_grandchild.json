@@ -19,5 +19,10 @@
     "token_status": "handshake",
     "stop_kind": "clean",
     "survivors_min": 1
+  },
+  "expect_by_os": {
+    "windows": {
+      "survivors": 0
+    }
   }
 }

@@ -75,33 +75,64 @@ fn probe(case: &Value, project: &Path) -> Value {
     );
     env.insert(contract::ENV_TOKEN.to_string(), token.to_string());
     env.insert("HOME".to_string(), home.to_string_lossy().to_string());
+    // why: expanduser("~") on windows resolves USERPROFILE, not HOME, so the
+    // why: sandbox must own both or home-write detection sees nothing
+    env.insert(
+        "USERPROFILE".to_string(),
+        home.to_string_lossy().to_string(),
+    );
     env.insert(
         "BROWSER".to_string(),
         shims.join("browser").to_string_lossy().to_string(),
     );
+    // why: the contract keeps the project tree immutable (rule AA301), and a
+    // system python without a writable stdlib relocates its bytecode cache
+    // into the sandboxed home, which would read as a home write
+    env.insert("PYTHONDONTWRITEBYTECODE".to_string(), "1".to_string());
 
     let before_project = count_files(project);
     let before_home = count_files(&home);
 
-    let mut command = Command::new("python3");
-    command
-        .args(entry.split_whitespace().skip(1))
-        .envs(&env)
-        .current_dir(project);
-    // why: on macOS std spawns via posix_spawn, so a post-spawn setpgid loses
-    // the exec race with EACCES and group kills silently never work; the
-    // builder flag is applied inside the spawn call instead
-    // (https://doc.rust-lang.org/std/os/unix/process/trait.CommandExt.html)
-    #[cfg(target_family = "unix")]
-    command.process_group(0);
-    command
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null());
-    let child = command.spawn();
+    // why: windows runners and venvs expose "python" while unix images expose
+    // why: "python3"; on windows "python3" is often the Microsoft Store stub
+    // why: that spawns but is not an interpreter, so the order is OS-aware
+    let interpreters: &[&str] = if cfg!(windows) {
+        &["python", "py"]
+    } else {
+        &["python3", "python"]
+    };
+    let entry_args: Vec<&str> = entry.split_whitespace().skip(1).collect();
+    let mut child: Option<Child> = None;
+    let mut spawn_error = String::new();
+    for interpreter in interpreters {
+        let mut command = Command::new(interpreter);
+        command.args(&entry_args).envs(&env).current_dir(project);
+        // why: on macOS std spawns via posix_spawn, so a post-spawn setpgid loses
+        // the exec race with EACCES and group kills silently never work; the
+        // builder flag is applied inside the spawn call instead
+        // (https://doc.rust-lang.org/std/os/unix/process/trait.CommandExt.html)
+        #[cfg(target_family = "unix")]
+        command.process_group(0);
+        command
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null());
+        match command.spawn() {
+            Ok(spawned) => {
+                child = Some(spawned);
+                break;
+            }
+            Err(error) => {
+                spawn_error = format!("{interpreter}: {error}");
+                if error.kind() != std::io::ErrorKind::NotFound {
+                    break;
+                }
+            }
+        }
+    }
     let mut child: Child = match child {
-        Ok(child) => child,
-        Err(error) => {
+        Some(child) => child,
+        None => {
             return json_result(
                 case,
                 false,
@@ -115,7 +146,7 @@ fn probe(case: &Value, project: &Path) -> Value {
                 false,
                 0,
                 0,
-                &format!("spawn failed: {error}"),
+                &format!("spawn failed: {spawn_error}"),
             );
         }
     };

@@ -110,6 +110,9 @@ def probe_backend(
 def _sandboxed_environment(home: Path, bin_dir: Path, work: Path) -> dict[str, str]:
     env = dict(os.environ)
     env["HOME"] = str(home)
+    # why: expanduser("~") on windows resolves USERPROFILE, not HOME, so the
+    # why: sandbox must own both or home-write detection sees nothing
+    env["USERPROFILE"] = str(home)
     env["XDG_CONFIG_HOME"] = str(home / ".config")
     env["XDG_CACHE_HOME"] = str(home / ".cache")
     env["XDG_DATA_HOME"] = str(home / ".local" / "share")

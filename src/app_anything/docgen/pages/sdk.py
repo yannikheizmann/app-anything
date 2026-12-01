@@ -28,7 +28,10 @@ def render(catalog: Catalog) -> str:
 def _description(member: object) -> str:
     document = inspect.getdoc(member)
     if document is not None:
-        return document.splitlines()[0]
+        # why: python 3.13 renders pathlib types as pathlib._local.Path in
+        # why: synthesized dataclass docstrings, which would make the generated
+        # why: page version-dependent
+        return document.splitlines()[0].replace("pathlib._local.", "pathlib.")
     if member is None:
         return "missing re-export"
     if inspect.isclass(member):

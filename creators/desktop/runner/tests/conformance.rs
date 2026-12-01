@@ -30,11 +30,34 @@ fn load_cases() -> Vec<Case> {
         cases.push(Case {
             name,
             backend_script,
-            expect: document["expect"].clone(),
+            expect: patched_expectations(&document),
         });
     }
     assert!(!cases.is_empty(), "no conformance cases found");
     cases
+}
+
+// why: some contract semantics are OS primitives — windows has no SIGTERM,
+// why: its tree-kill reaches the grandchild, and the POSIX browser shim
+// cannot exec — so cases may patch expectations per OS. A patched key
+// replaces the base key and its `_min`/`_max` variants.
+fn patched_expectations(document: &serde_json::Value) -> serde_json::Value {
+    let mut expect = document["expect"].clone();
+    let Some(patch) = document
+        .get("expect_by_os")
+        .and_then(|value| value.get(std::env::consts::OS))
+        .and_then(|value| value.as_object())
+    else {
+        return expect;
+    };
+    let mut map = expect.as_object().expect("case expectations").clone();
+    for (key, value) in patch {
+        map.remove(&format!("{key}_min"));
+        map.remove(&format!("{key}_max"));
+        map.insert(key.clone(), value.clone());
+    }
+    expect = serde_json::Value::Object(map);
+    expect
 }
 
 fn build_project(case: &Case) -> PathBuf {

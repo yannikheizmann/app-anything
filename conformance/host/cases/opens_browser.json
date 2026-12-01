@@ -20,5 +20,10 @@
     "stop_kind": "clean",
     "browser_opened": true,
     "survivors": 0
+  },
+  "expect_by_os": {
+    "windows": {
+      "browser_opened": false
+    }
   }
 }

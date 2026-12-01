@@ -42,6 +42,18 @@ jobs:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
       - run: uv sync
+      - name: allow sandboxed backends to listen on localhost (macos app firewall)
+        if: runner.os == 'macOS'
+        run: |
+          sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate off || true
+          add() {
+            real=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$1" 2>/dev/null || echo "$1")
+            sudo /usr/libexec/ApplicationFirewall/socketfilterfw --add "$real" >/dev/null 2>&1 || true
+            sudo /usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp "$real" >/dev/null 2>&1 || true
+          }
+          add "$(command -v python3)"
+          [ -x .venv/bin/python ] && add .venv/bin/python
+          add /usr/bin/python3
       - run: uv run pytest -m "not e2e"
       - name: creator conformance (web creator, all OSes)
         run: uv run pytest tests/conformance/test_creators.py --aa-creator=web --aa-target=web
@@ -58,6 +70,18 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync
+      - name: allow sandboxed backends to listen on localhost (macos app firewall)
+        if: runner.os == 'macOS'
+        run: |
+          sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate off || true
+          add() {
+            real=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$1" 2>/dev/null || echo "$1")
+            sudo /usr/libexec/ApplicationFirewall/socketfilterfw --add "$real" >/dev/null 2>&1 || true
+            sudo /usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp "$real" >/dev/null 2>&1 || true
+          }
+          add "$(command -v python3)"
+          [ -x .venv/bin/python ] && add .venv/bin/python
+          add /usr/bin/python3
       - name: python host against every conformance case
         run: uv run pytest tests/conformance/test_host.py
       - name: external fixture creator through the same suite
@@ -84,6 +108,18 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync
+      - name: allow sandboxed backends to listen on localhost (macos app firewall)
+        if: runner.os == 'macOS'
+        run: |
+          sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate off || true
+          add() {
+            real=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$1" 2>/dev/null || echo "$1")
+            sudo /usr/libexec/ApplicationFirewall/socketfilterfw --add "$real" >/dev/null 2>&1 || true
+            sudo /usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp "$real" >/dev/null 2>&1 || true
+          }
+          add "$(command -v python3)"
+          [ -x .venv/bin/python ] && add .venv/bin/python
+          add /usr/bin/python3
       - name: stub the tauri frontendDist so the runner crate builds without a frontend
         run: >
           uv run python -c "from pathlib import Path;
@@ -137,6 +173,12 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync
+      - name: use a short temp dir (msvc linker paths hit MAX_PATH under the pytest tree)
+        if: runner.os == 'Windows'
+        run: |
+          mkdir -p C:\aa
+          echo "TEMP=C:\aa" >> "$GITHUB_ENV"
+          echo "TMP=C:\aa" >> "$GITHUB_ENV"
       - name: desktop creator through the conformance samples
         run: uv run pytest tests/conformance/test_creators.py --aa-creator=desktop --aa-target=${{ matrix.target }}
 

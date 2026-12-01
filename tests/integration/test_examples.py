@@ -75,7 +75,9 @@ def test_node_backend_passes_the_dynamic_phase_after_install(example: Path, tmp_
         timeout=600,
         check=False,
     )
-    assert install.returncode == 0, install.stderr[-500:]
+    assert install.returncode == 0, (
+        f"npm ci failed (stdout): {install.stdout[-1000:]}\n(stderr): {install.stderr[-500:]}"
+    )
     assert main(_init_argv(example)) == 0
     assert main(["check", str(example)]) == 0
 

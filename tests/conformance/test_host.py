@@ -39,6 +39,27 @@ def _build_case(case: dict[str, Any], tmp_path: Path) -> Path:
     return root
 
 
+def _os_key() -> str:
+    if sys.platform == "win32":
+        return "windows"
+    if sys.platform == "darwin":
+        return "macos"
+    return "linux"
+
+
+def _merged_expectations(case: dict[str, Any]) -> dict[str, Any]:
+    expect = dict(case["expect"])
+    # why: some contract semantics are OS primitives — windows has no SIGTERM,
+    # why: its tree-kill reaches the grandchild, and the POSIX browser shim
+    # why: cannot exec — so cases may patch expectations per OS
+    for key, value in case.get("expect_by_os", {}).get(_os_key(), {}).items():
+        expect.pop(key, None)
+        expect.pop(f"{key}_min", None)
+        expect.pop(f"{key}_max", None)
+        expect[key] = value
+    return expect
+
+
 def _assert_expectation(result: ProbeResult, expect: dict[str, Any]) -> None:
     by_name = {
         "started": result.started,
@@ -70,7 +91,7 @@ def test_host_passes_every_conformance_case(case_path: Path, tmp_path: Path) -> 
     root = _build_case(case, tmp_path)
     catalog = build_catalog(plugins=False)
     result = probe_backend(load(root, catalog), catalog, real_ports(launcher_for(sys.platform)), CollectingSink())
-    _assert_expectation(result, case["expect"])
+    _assert_expectation(result, _merged_expectations(case))
 
 
 def test_every_case_file_has_a_backend_script() -> None:

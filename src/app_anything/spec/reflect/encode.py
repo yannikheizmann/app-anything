@@ -1,5 +1,6 @@
 import dataclasses
 import json
+import math
 import typing
 from collections.abc import Mapping
 from enum import Enum
@@ -29,6 +30,8 @@ def _encode_value(obj: object) -> JsonValue:
         return _encode_dataclass(typing.cast("DataclassInstance", obj))
     if isinstance(obj, Enum):
         return obj.value
+    if isinstance(obj, float) and not math.isfinite(obj):
+        raise TypeError("non-finite float values are not representable in the app-anything format")
     if isinstance(obj, str | int | float | bool) or obj is None:
         return obj
     if isinstance(obj, Mapping):

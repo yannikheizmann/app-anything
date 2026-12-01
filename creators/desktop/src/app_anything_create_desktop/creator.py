@@ -167,7 +167,7 @@ def _write_tauri_conf(app: _App, workspace: Path) -> None:
         "bundle": {
             "active": True,
             "resources": ["../resources/**/*"],
-            "icon": ["icons/icon.png"],
+            "icon": ["icons/icon.png", "icons/icon.ico"],
             "targets": "all",
         },
     }
@@ -182,6 +182,7 @@ def _copy_icon(request: CreateRequest, workspace: Path) -> None:
     icon = request.package_path / "assets" / "icon.png"
     if icon.is_file():
         _write_tauri_icon(icon, icons / "icon.png")
+        _write_tauri_ico(icon, icons / "icon.ico")
     elif not (icons / "icon.png").is_file():
         raise CreatorError(
             "the aa-runner crate ships no icon.png",
@@ -198,6 +199,19 @@ def _write_tauri_icon(source: Path, dest: Path) -> None:
         square = _center_square(opened.convert("RGBA"))
         resampling = Image.Resampling.LANCZOS
         square.resize((_ICON_SIZE, _ICON_SIZE), resampling).save(dest, format="PNG")
+
+
+def _write_tauri_ico(source: Path, dest: Path) -> None:
+    # why: tauri-build hard-requires icons/icon.ico for the Windows resource
+    # why: step, regardless of target, and tauri-bundler embeds it into the
+    # why: exe and installers
+    # why: (https://github.com/tauri-apps/tauri/blob/dev/crates/tauri-build/src/mobile/sysbot/json.rs)
+    with Image.open(source) as opened:
+        square = _center_square(opened.convert("RGBA"))
+        resampling = Image.Resampling.LANCZOS
+        square.resize((_ICON_SIZE, _ICON_SIZE), resampling).save(
+            dest, format="ICO", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)]
+        )
 
 
 def _center_square(image: Image.Image) -> Image.Image:

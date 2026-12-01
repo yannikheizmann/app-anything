@@ -11,7 +11,7 @@ Plugins import from `app_anything.sdk` only; every symbol below is re-exported a
 | `AppVersion` | str(object='') -> str |
 | `Applicability` | Applicability(predicate: collections.abc.Callable[[app_anything.checks.rule.ApplicabilityInput], bool], reason: str) |
 | `Arch` | Create a collection of name/value pairs. |
-| `Artifact` | Artifact(path: pathlib._local.Path, kind: str, target: str) |
+| `Artifact` | Artifact(path: pathlib.Path, kind: str, target: str) |
 | `Backend` | Backend(runtime: app_anything.spec.values.RuntimeRequirement, entry: app_anything.spec.values.Command, sources: tuple[app_anything.spec.values.Glob, ...], lock: app_anything.spec.values.RelPath | None = None, health: app_anything.spec.values.UrlPath = '/healthz', start_timeout: float = 30.0, stop_timeout: float = 5.0, prebuilt: dict[str, app_anything.spec.values.RelPath] = <factory>) |
 | `CONTRACT_RULES` | Built-in immutable sequence. |
 | `Capability` | Capability(id: app_anything.spec.values.CapabilityId, summary: str, since: int) |
@@ -29,7 +29,7 @@ Plugins import from `app_anything.sdk` only; every symbol below is re-exported a
 | `ContractRule` | ContractRule(id: str, applies_to: app_anything.spec.values.CapabilityId, statement: str) |
 | `Contribution` | Contribution(kind: app_anything.kernel.marks.ContributionKind, meta: object, obj: object, key: str, origin: str) |
 | `ContributionKind` | Create a collection of name/value pairs. |
-| `CreateRequest` | CreateRequest(package_path: pathlib._local.Path, target: app_anything.spec.targets.Target, out_dir: pathlib._local.Path, options: dict[str, object] = <factory>, signing: app_anything.creators.base.SigningCredentials | None = None) |
+| `CreateRequest` | CreateRequest(package_path: pathlib.Path, target: app_anything.spec.targets.Target, out_dir: pathlib.Path, options: dict[str, object] = <factory>, signing: app_anything.creators.base.SigningCredentials | None = None) |
 | `CreateResult` | CreateResult(artifacts: tuple[app_anything.creators.base.Artifact, ...], notes: tuple[str, ...] = ()) |
 | `Creator` | Base class for protocol classes. |
 | `CreatorContract` | Base class for creator implementations. |
@@ -48,7 +48,7 @@ Plugins import from `app_anything.sdk` only; every symbol below is re-exported a
 | `FORMAT_VERSION` | str(object='') -> str |
 | `Finding` | Finding(rule: app_anything.spec.values.RuleId, severity: app_anything.checks.rule.Severity, status: app_anything.checks.rule.Status, message: str, location: app_anything.checks.rule.Location | None = None, fix: str = '', docs: str = '') |
 | `Frontend` | Frontend(dist: app_anything.spec.values.RelPath, build: app_anything.spec.values.Command | None = None, served_by: app_anything.spec.manifest.ServedBy = <ServedBy.HOST: 'host'>) |
-| `FrontendFiles` | FrontendFiles(dist: pathlib._local.Path, files: tuple[str, ...], index_html: str | None) |
+| `FrontendFiles` | FrontendFiles(dist: pathlib.Path, files: tuple[str, ...], index_html: str | None) |
 | `Glob` | str(object='') -> str |
 | `HostError` | Common base class for all non-exit exceptions. |
 | `HostRequirement` | HostRequirement(id: str, title: str, tool: str | None = None, when: str = '') |
@@ -56,7 +56,7 @@ Plugins import from `app_anything.sdk` only; every symbol below is re-exported a
 | `ICON_NAME` | str(object='') -> str |
 | `JsonObject` | dict() -> new empty dictionary |
 | `JsonValue` | Represent a PEP 604 union type |
-| `LaunchSpec` | LaunchSpec(argv: tuple[str, ...], cwd: pathlib._local.Path | None = None, env: dict[str, str] | None = None) |
+| `LaunchSpec` | LaunchSpec(argv: tuple[str, ...], cwd: pathlib.Path | None = None, env: dict[str, str] | None = None) |
 | `Location` | Location(file: str, line: int | None = None) |
 | `MANIFEST_NAME` | str(object='') -> str |
 | `Manifest` | Manifest(id: app_anything.spec.values.AppId, name: str, version: app_anything.spec.values.AppVersion, frontend: app_anything.spec.manifest.Frontend, *, format: app_anything.spec.values.FormatVersion = '0.1', capabilities_version: int = 1, requires: tuple[app_anything.spec.values.CapabilityId, ...] = <factory>, backend: app_anything.spec.manifest.Backend | None = None, config: dict[str, app_anything.spec.manifest.ConfigField] = <factory>, window: app_anything.spec.manifest.Window = <factory>, integration: app_anything.spec.manifest.Integration = <factory>, update: app_anything.spec.manifest.UpdateFeed | None = None, extensions: dict[str, dict[str, object]] = <factory>) |
@@ -73,7 +73,7 @@ Plugins import from `app_anything.sdk` only; every symbol below is re-exported a
 | `Ports` | Ports(launcher: app_anything.kernel.ports.ProcessLauncher, http: app_anything.kernel.ports.HttpProbe, clock: app_anything.kernel.ports.Clock, environment: app_anything.kernel.ports.Environment) |
 | `ProcessHandle` | Base class for protocol classes. |
 | `ProcessLauncher` | Base class for protocol classes. |
-| `Project` | Project(root: pathlib._local.Path, manifest: app_anything.spec.manifest.Manifest, provenance: dict[str, app_anything.project.project.Provenance], document: dict[str, 'JsonValue']) |
+| `Project` | Project(root: pathlib.Path, manifest: app_anything.spec.manifest.Manifest, provenance: dict[str, app_anything.project.project.Provenance], document: dict[str, 'JsonValue']) |
 | `ProjectError` | Common base class for all non-exit exceptions. |
 | `Provenance` | Provenance(source: str, file: str, pointer: str) |
 | `RelPath` | str(object='') -> str |
@@ -96,7 +96,7 @@ Plugins import from `app_anything.sdk` only; every symbol below is re-exported a
 | `Support` | Create a collection of name/value pairs. |
 | `Target` | Target(platform: app_anything.spec.targets.Platform, arch: app_anything.spec.targets.Arch | None = None) |
 | `ToolOutput` | ToolOutput(tool: str, line: str) |
-| `Toolchain` | Toolchain(run: collections.abc.Callable[[tuple[str, ...], pathlib._local.Path | None, str | None], tuple[int, str]], cache_dir: pathlib._local.Path) |
+| `Toolchain` | Toolchain(run: collections.abc.Callable[[tuple[str, ...], pathlib.Path | None, str | None], tuple[int, str]], cache_dir: pathlib.Path) |
 | `ToolchainMissing` | Common base class for all non-exit exceptions. |
 | `UnknownContribution` | Common base class for all non-exit exceptions. |
 | `UsageError` | Common base class for all non-exit exceptions. |

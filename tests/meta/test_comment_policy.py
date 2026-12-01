@@ -29,7 +29,7 @@ def test_no_comments_outside_the_policy() -> None:
 
 def test_docstrings_only_in_sdk() -> None:
     for path in _files():
-        if "src/app_anything/sdk" in str(path):
+        if "src/app_anything/sdk" in path.as_posix():
             continue
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
