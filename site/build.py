@@ -1,4 +1,4 @@
-# why: markdown-it-py is installed only by the Pages workflow; app-anything keeps zero runtime dependencies (AGENTS.md)
+# why: markdown-it-py is installed only by the Pages workflow; app-anything keeps zero runtime dependencies
 
 from __future__ import annotations
 
@@ -47,10 +47,6 @@ def collect() -> tuple[list[str], list[str]]:
             if path.is_dir() or path.name.startswith("."):
                 continue
             rel = path.relative_to(ROOT).as_posix()
-            # why: decision records are development artefacts; they stay on
-            # why: GitHub and are deliberately not part of the rendered docs
-            if rel.startswith("docs/decisions/"):
-                continue
             (pages if path.suffix == ".md" else files).append(rel)
     return pages, files
 

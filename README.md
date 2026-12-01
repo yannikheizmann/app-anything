@@ -1,9 +1,5 @@
 <p align="center">
-  <img src="demos/uptime-kuma/icon.png" width="56" alt="Uptime Kuma demo icon">
-  <img src="demos/excalidraw/icon.png" width="56" alt="Excalidraw demo icon">
-  <img src="demos/vikunja/icon.png" width="56" alt="Vikunja demo icon">
-  <img src="demos/jupyterlab/icon.png" width="56" alt="JupyterLab demo icon">
-  <img src="demos/memos/icon.png" width="56" alt="Memos demo icon">
+  <img src="site/assets/icons/app-anything.png" width="128" alt="app-anything logo">
 </p>
 
 <h1 align="center">app-anything</h1>
@@ -273,7 +269,7 @@ conformance cases. Details: [architecture](docs/explanation/architecture.md),
   Linux, but the demo apps themselves have only been built and installed on
   a Mac.
 - **Artifacts are unsigned.** Signing, notarization, store accounts and
-  update hosting are the app author's concern and out of scope (ADR-0014).
+  update hosting are the app author's concern and out of scope.
 - **Mobile cannot run a process backend.** iOS and Android do not allow it;
   the mobile and web creators support `ui.static` and `backend.wasm`, not
   `backend.process`. The checker refuses rather than producing a broken app.
@@ -297,8 +293,7 @@ conformance cases. Details: [architecture](docs/explanation/architecture.md),
 | **Why** | [Architecture](docs/explanation/architecture.md) · [Security model](docs/explanation/security-model.md) |
 
 The full map is in [`docs/README.md`](docs/README.md), and every page is also
-rendered on the [documentation site](https://yannikheizmann.github.io/app-anything/docs/). The original research
-and implementation plan is [IMPLEMENTATION.md](IMPLEMENTATION.md).
+rendered on the [documentation site](https://yannikheizmann.github.io/app-anything/docs/).
 
 ## License
 

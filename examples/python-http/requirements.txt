@@ -1,1 +1,1 @@
-# why: the stdlib-only backend has no third-party dependencies; the lock is empty but pins the runtime (ADR-0007)
+# why: the stdlib-only backend has no third-party dependencies; the lock is empty but pins the runtime (spec/package.md)
