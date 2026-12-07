@@ -204,6 +204,7 @@ def page(title: str, body: str, sidebar: str, src: str, here: str) -> str:
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="{posixpath.join(root, 'favicon.ico')}" sizes="48x48">
   <link rel="icon" href="{favicon}" type="image/svg+xml">
   <link rel="stylesheet" href="{styles}">
   <link rel="stylesheet" href="{docs_css}">
